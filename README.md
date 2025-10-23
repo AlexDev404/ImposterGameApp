@@ -7,6 +7,8 @@
 
 # Imposter
 
+🔄 **Original repository by @kas021:** [https://github.com/kas021/ImposterGameApp](https://github.com/kas021/ImposterGameApp)
+
 ### *The Ultimate Offline Party Game*
 
 **Pass the phone. Find the imposter. Don't get voted out.**
