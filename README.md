@@ -22,6 +22,11 @@ Imposter is a thrilling social deduction game designed for a single device, perf
 
 All gameplay happens offline on one device—making it the perfect game for road trips, waiting in line, or any time you want to have fun without needing an internet connection.
 
+## 📱 iOS App Update
+
+The iOS app has been sent for review to Apple! The app works amazingly on the phone with a great UI. An IPA file will be provided for anyone who wants to sideload it, and the link to the App Store page will be released once the app has been uploaded and published. Thanks!
+
+
 ## Key Features
 
 * **Fully Offline:** No internet connection required. Play it anywhere, anytime.
