@@ -1,0 +1,9 @@
+{
+  "lobby": {"song": "8 Bit Menu", "artist": "Fesliyan Studios", "seconds": 51.2, "volume": 0.5},
+  "talk": {"song": "8-Bit Tranquility", "artist": "Lofi Elephant", "seconds": 60.0, "volume": 0.3},
+  "guess": {"song": "Arcade Kid (Faster Version)", "artist": "Fesliyan Studios", "seconds": 40.0, "volume": 0.5},
+  "quiz": {"song": "Retro Forest", "artist": "Fesliyan Studios", "seconds": 62.999841, "volume": 0.35},
+  "vote": {"song": "Boss Time", "artist": "Fesliyan Studios", "seconds": 59.076916, "volume": 0.45},
+  "win": {"song": "Happiness in 8-Bits", "artist": "Lofi Elephant", "seconds": 43.636327, "volume": 0.5},
+  "lose": {"song": "8 Bit Nostalgia", "artist": "Fesliyan Studios", "seconds": 48.0, "volume": 0.45}
+}

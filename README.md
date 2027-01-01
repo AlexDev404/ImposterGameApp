@@ -72,6 +72,8 @@ If someone's phone locks or reloads, they get their seat back. If the host drops
 
 Open the same address on a TV, or on a laptop you cast from, choose **Use this screen as the TV** and enter the room code. It shows whose clue it is, who has guessed or voted so far, who voted for whom, and whether the vote got it right. It never shows the word, a role or a vote before the host reveals them.
 
+The TV also plays music that follows the game; the phones stay quiet. The speaker button at the top right turns it off, and the TV remembers that. Browsers keep a page silent until someone uses it, so after a reload you may have to click once.
+
 | | |
 | --- | --- |
 | ![Lobby with a QR code and everyone who has joined](docs/screenshots/tv-lobby.webp) | ![Whose turn it is to give a clue](docs/screenshots/tv-clue.webp) |
@@ -159,6 +161,7 @@ React 19, Tailwind CSS 4 and [shadcn/ui](https://ui.shadcn.com) in the browser; 
 | `server/application/partyRooms.ts` | Command handlers, and who may send what |
 | `server/domain/room.ts` | Write model: the rules of the game |
 | `data` | The words and quiz questions, as JSON. [Add your own](data/README.md) |
+| `public/music`, `lib/music.ts` | The TV's music loops, and which phase plays which |
 | `server/application/queries.ts` | Read model: what each phone or TV may see |
 | `server/app.ts` | HTTP: commands are `POST`ed, views are streamed back as server-sent events |
 | `screens/room`, `screens/display` | The phone and TV screens |
@@ -186,7 +189,7 @@ Rooms are kept in memory, so run a single server process. On a static host witho
 
 ## License
 
-This project is available for personal and educational use. The words and many of the quiz questions come from open collections with their own licenses, listed in [`data/README.md`](data/README.md).
+This project is available for personal and educational use. The words and many of the quiz questions come from open collections with their own licenses, listed in [`data/README.md`](data/README.md). The music is by [Fesliyan Studios](https://www.fesliyanstudios.com) (free for non-commercial use only) and [Lofi Elephant](https://youtube.com/@lofielephant); see [the credits](public/licenses.txt).
 
 ## Developer
 

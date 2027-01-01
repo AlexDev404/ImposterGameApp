@@ -38,3 +38,19 @@ Both are licensed under the Creative Commons Attribution-ShareAlike 4.0
 International License (https://creativecommons.org/licenses/by-sa/4.0/), and
 so are the adapted questions. You can find them in data/questions at
 https://github.com/AlexDev404/ImposterGameApp
+
+----------------------------------------------------------------------
+
+The TV's music was cut into loops from these recordings. The music is not
+covered by this project's own license.
+
+"8 Bit Menu", "8 Bit Nostalgia", "Arcade Kid (Faster Version)", "Boss Time"
+and "Retro Forest":
+Credit to https://www.FesliyanStudios.com for the background music.
+Free for non-commercial use with this credit. Commercial use needs a license
+from Fesliyan Studios: https://www.fesliyanstudios.com/policy
+
+"8-Bit Tranquility" and "Happiness in 8-Bits":
+Video: 8 Bit Videogame Music No Copyright
+Channel: Lofi Elephant
+Link: https://youtube.com/@lofielephant

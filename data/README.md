@@ -8,6 +8,7 @@ Everything the games pick from. Edit these files to add your own.
 | `questions/original.json` | Quiz questions written for this game | Same as the rest of this project |
 | `questions/open-trivia-qa.json` | Quiz questions, hand-picked, corrected and reworded | [OpenTriviaQA](https://github.com/uberspot/OpenTriviaQA) by uberspot and contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `questions/open-trivia-db.json` | Quiz questions, hand-picked and tidied up | [Open Trivia Database](https://opentdb.com) by PIXELTAIL GAMES LLC and contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `music.json` | For each loop in `public/music`: the song, its exact length in seconds and its volume | [Credits](../public/licenses.txt) |
 
 The two Open Trivia files are changed versions of the originals, and stay under CC BY-SA 4.0. If you share a version of them, credit the sources and keep that license.
 

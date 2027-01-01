@@ -6,6 +6,7 @@ export const LOCAL_STORAGE_KEYS = {
   WORDS: 'imposter_words',
   LEVELS: 'imposter_levels',
   CATEGORIES: 'imposter_categories',
+  TV_SOUND: 'imposter_tv_sound',
   SETTINGS: 'imposter_settings',
   GAME_HISTORY: 'imposter_game_history',
 };

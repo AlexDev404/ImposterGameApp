@@ -93,7 +93,7 @@ const SettingsScreen = ({ settings, setSettings, onNavigate, onVibrate, onClearW
           Clear Word Pool
         </ConfirmButton>
         <p className="text-center text-sm text-muted-foreground">
-          <a href="/licenses.txt" target="_blank" rel="noreferrer" className="underline underline-offset-4">Word and question credits</a>
+          <a href="/licenses.txt" target="_blank" rel="noreferrer" className="underline underline-offset-4">Word, question and music credits</a>
         </p>
         </div>
       </div>

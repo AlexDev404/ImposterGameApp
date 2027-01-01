@@ -1,10 +1,14 @@
 import { useEffect, type ReactNode } from 'react';
-import { Check, Maximize } from 'lucide-react';
+import { Check, Maximize, Volume2, VolumeX } from 'lucide-react';
 import { cn } from 'cn';
 import type { PlayerView, RoomView } from '../../shared/protocol';
 import { MIN_PLAYERS } from '../../shared/rules';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
+import useLocalStorage from '../../hooks/useLocalStorage';
+import { useMusic } from '../../hooks/useMusic';
 import { useRoom } from '../../hooks/useRoom';
+import { LOCAL_STORAGE_KEYS } from '../../constants';
+import { trackFor } from '../../lib/music';
 import { MODES, finalText, findPlayer, fitName, inRound, plural, progress, roundLabel, verdictText, voteRows } from '../../lib/room';
 import Confetti from '../../components/Confetti';
 import Avatar from '../../components/party/Avatar';
@@ -294,6 +298,8 @@ const Scene = ({ room, origin }: SceneProps & { origin: string }) => {
 const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => void }) => {
   const { room, live, ended } = useRoom({ code, token: null });
   const origin = useJoinOrigin();
+  const [isSoundOn, setIsSoundOn] = useLocalStorage(LOCAL_STORAGE_KEYS.TV_SOUND, true);
+  const isBlocked = useMusic(isSoundOn && room ? trackFor(room) : null);
 
   useEffect(() => {
     if (ended) onEnded(ended);
@@ -321,6 +327,16 @@ const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => 
           {room.phase !== 'lobby' && (
             <p className="text-muted-foreground">Room <span className="font-mono font-bold tracking-widest text-foreground">{room.code}</span></p>
           )}
+          <Button
+            variant="ghost"
+            size={isSoundOn && isBlocked ? 'default' : 'icon'}
+            aria-label="Sound"
+            aria-pressed={isSoundOn}
+            onClick={() => (isSoundOn && isBlocked) || setIsSoundOn(!isSoundOn)}
+          >
+            {isSoundOn && !isBlocked ? <Volume2 /> : <VolumeX />}
+            {isSoundOn && isBlocked && 'Click for sound'}
+          </Button>
           {document.fullscreenEnabled && !document.fullscreenElement && (
             <Button
               variant="ghost"
