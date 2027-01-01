@@ -76,6 +76,11 @@ const SettingsScreen = ({ settings, setSettings, onNavigate, onVibrate, onClearW
               onChange={backgroundAnimation => change({ backgroundAnimation })}
             />
             <SwitchField
+              label="Button Sounds"
+              checked={settings.soundEffects}
+              onChange={soundEffects => change({ soundEffects })}
+            />
+            <SwitchField
               label="Haptic Feedback"
               checked={settings.hapticFeedback}
               onChange={hapticFeedback => change({ hapticFeedback })}

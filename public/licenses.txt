@@ -41,16 +41,25 @@ https://github.com/AlexDev404/ImposterGameApp
 
 ----------------------------------------------------------------------
 
-The TV's music was cut into loops from these recordings. The music is not
-covered by this project's own license.
+The music and sound effects were cut and looped from recordings on Pixabay
+(https://pixabay.com). They are under the Pixabay Content License
+(https://pixabay.com/service/license-summary/), not this project's own, and
+may not be sold or passed on by themselves. The number is the one in the
+track's address on Pixabay.
 
-"8 Bit Menu", "8 Bit Nostalgia", "Arcade Kid (Faster Version)", "Boss Time"
-and "Retro Forest":
-Credit to https://www.FesliyanStudios.com for the background music.
-Free for non-commercial use with this credit. Commercial use needs a license
-from Fesliyan Studios: https://www.fesliyanstudios.com/policy
+Music
+  "Game Game Music" by kulishov (645595)
+  "Hip Hop Instrumental" by The_Mountain (656871)
+  "Chill Lounge" by The_Mountain (649208)
+  "Arcade Game" by AtlasAudio (617542)
+  "Game Show" by Kulakovka (618590)
+  "Game Game Music" by iep (658149)
+  "Game Music" by The_Mountain (656859)
+  "80s Music" by The_Mountain (646810)
 
-"8-Bit Tranquility" and "Happiness in 8-Bits":
-Video: 8 Bit Videogame Music No Copyright
-Channel: Lofi Elephant
-Link: https://youtube.com/@lofielephant
+Sound effects
+  "ImmersiveControl Button Click Sound" by denielcz (463065)
+  "Pop" by Dragon Studio (402323 and 402324)
+  "Pop" by SoundReality (423717)
+  "Click Level Up" by tithuh (524643)
+  "Level Up 0" by tithuh (523643)

@@ -2,6 +2,7 @@ import React, { useState, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { Screen, Settings, GameState, GameHistoryEntry } from './types';
 import useLocalStorage from './hooks/useLocalStorage';
+import { useButtonClicks } from './hooks/useButtonClicks';
 import { useTheme } from './hooks/useTheme';
 import { LOCAL_STORAGE_KEYS, DEFAULT_SETTINGS, MAX_HISTORY_SIZE } from './constants';
 import { LEVELS, type Level } from './shared/levels';
@@ -49,6 +50,7 @@ const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState | null>(null);
 
   useTheme(settings.theme);
+  useButtonClicks(settings.soundEffects && screen !== Screen.Display); // The TV has its own switch
 
   const words = useMemo(() => chooseWords(wordPool, levels, categories), [wordPool, levels, categories]);
   const wordFilter = { wordCount: words.length, levels, setLevels, categories, setCategories };

@@ -5,8 +5,10 @@ import type { PlayerView, RoomView } from '../../shared/protocol';
 import { MIN_PLAYERS } from '../../shared/rules';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
 import useLocalStorage from '../../hooks/useLocalStorage';
+import { useButtonClicks } from '../../hooks/useButtonClicks';
 import { useMusic } from '../../hooks/useMusic';
 import { useRoom } from '../../hooks/useRoom';
+import { useTvEffects } from '../../hooks/useTvEffects';
 import { LOCAL_STORAGE_KEYS } from '../../constants';
 import { trackFor } from '../../lib/music';
 import { MODES, finalText, findPlayer, fitName, inRound, plural, progress, roundLabel, verdictText, voteRows } from '../../lib/room';
@@ -300,6 +302,8 @@ const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => 
   const origin = useJoinOrigin();
   const [isSoundOn, setIsSoundOn] = useLocalStorage(LOCAL_STORAGE_KEYS.TV_SOUND, true);
   const isBlocked = useMusic(isSoundOn && room ? trackFor(room) : null);
+  useButtonClicks(isSoundOn);
+  useTvEffects(room, isSoundOn);
 
   useEffect(() => {
     if (ended) onEnded(ended);
