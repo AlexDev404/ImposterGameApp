@@ -8,7 +8,7 @@ const HURRY_SECONDS = 10;
 const Countdown = ({ room, className }: { room: RoomView; className?: string }) => {
   const [now, setNow] = useState(Date.now);
   // Every update says how much is left, so clocks that are off don't matter.
-  const endsAt = useMemo(() => (room.voteMsLeft === null ? null : Date.now() + room.voteMsLeft), [room]);
+  const endsAt = useMemo(() => (room.msLeft === null ? null : Date.now() + room.msLeft), [room]);
 
   useEffect(() => {
     if (endsAt === null) return;

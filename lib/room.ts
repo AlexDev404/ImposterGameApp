@@ -1,5 +1,5 @@
 import type { GameMode, PlayerView, PointReason, RoomView, VoteTarget } from '../shared/protocol';
-import { POINTS } from '../shared/rules';
+import { POINTS, QUIZ_VOTE_POINTS } from '../shared/rules';
 
 /** Wording and lookups shared by the phone and TV screens. */
 
@@ -22,6 +22,16 @@ export const MODES: Record<GameMode, { name: string; summary: string; rules: str
       `Innocent but accused: +${POINTS.decoy} per accuser, up to ${POINTS.maxDecoy}. Acting guilty pays.`,
       `Imposter: +${POINTS.getaway} if less than half the others accuse you, +${POINTS.heist} if you pick out the secret word.`,
       `First to tap the secret word: +${POINTS.fastest}, or +${POINTS.fastestImposter} for an imposter. Your first tap is final.`,
+    ],
+  },
+  quiz: {
+    name: 'Rigged quiz',
+    summary: "Answer questions as a team. The imposter knows the answers, and wants you to get them wrong.",
+    rules: [
+      'Talk each question over out loud, then tap your answer before time runs out. Your first tap is final.',
+      'The right answer needs more taps than any other. If it gets them, civilians score a point. If not, the imposters do.',
+      'Only the imposter sees the right answer beforehand. You see who picked what after every question, so watch who keeps steering you wrong.',
+      `At the end, vote on who rigged it. Catching an imposter is worth ${QUIZ_VOTE_POINTS} points to the civilians, missing is worth ${QUIZ_VOTE_POINTS} to the imposters.`,
     ],
   },
 };
@@ -50,6 +60,11 @@ export const progress = (room: RoomView) => {
 /** Steps a name down in size rather than cutting it short. Pass classes from large to small. */
 export const fitName = (name: string, short: string, medium: string, long: string): string =>
   name.length <= 8 ? short : name.length <= 11 ? medium : long;
+
+export const roundLabel = ({ config, round }: RoomView): string => {
+  if (config.mode === 'classic') return `Round ${round}`;
+  return `${config.mode === 'quiz' ? 'Question' : 'Round'} ${round} of ${config.rounds}`;
+};
 
 export const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
@@ -85,13 +100,16 @@ export const verdictText = (room: RoomView): { kicker: string; headline: string;
   }
   const name = findPlayer(room, verdict?.ejectedId)?.name ?? 'They';
   const left = verdict?.impostersLeft ?? 0;
-  const remaining = `${plural(left, 'imposter')} still at the table.`;
+  // The quiz ends with this vote, so what matters is who gets the points.
+  const quizPoints = (side: string) => `${QUIZ_VOTE_POINTS} points to the ${side}.`;
+  const isQuiz = room.config.mode === 'quiz';
+  const remaining = isQuiz ? quizPoints('imposters') : `${plural(left, 'imposter')} still at the table.`;
   switch (verdict?.outcome) {
     case 'caught':
       return {
         kicker: 'Caught',
         headline: `${name} was an imposter`,
-        detail: left === 0 ? 'That was the last one.' : remaining,
+        detail: isQuiz ? quizPoints('civilians') : left === 0 ? 'That was the last one.' : remaining,
       };
     case 'wrong':
       return { kicker: 'Wrong call', headline: `${name} was innocent`, detail: remaining };
@@ -105,6 +123,7 @@ export const verdictText = (room: RoomView): { kicker: string; headline: string;
 /** Classic mode: whether the verdict on show ends the game. */
 export const isDecisive = (room: RoomView): boolean => {
   if (room.verdict?.mode !== 'classic') return false;
+  if (room.config.mode === 'quiz') return true;
   const alive = inRound(room).filter(p => p.alive).length;
   const { impostersLeft } = room.verdict;
   return impostersLeft === 0 || impostersLeft >= alive - impostersLeft;

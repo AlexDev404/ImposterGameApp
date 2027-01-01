@@ -10,6 +10,13 @@ export const MAX_NAME_LENGTH = 14;
 export const MAX_WORD_LENGTH = 40;
 export const CODE_LENGTH = 4;
 
+/** Quiz mode. An odd number of questions plus a vote worth two can't end in a tie. */
+export const MIN_QUESTIONS = 3;
+export const MAX_QUESTIONS = 9;
+export const MIN_QUESTION_SECONDS = 10;
+export const MAX_QUESTION_SECONDS = 90;
+export const QUIZ_VOTE_POINTS = 2;
+
 /** Solo mode: how many words are on offer when guessing, and the fewest that make it a real guess. */
 export const WORD_CHOICES = 6;
 export const MIN_WORDS_SOLO = 4;

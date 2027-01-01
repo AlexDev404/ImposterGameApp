@@ -5,11 +5,12 @@ import type { PlayerView, RoomView } from '../../shared/protocol';
 import { MIN_PLAYERS } from '../../shared/rules';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
 import { useRoom } from '../../hooks/useRoom';
-import { MODES, finalText, findPlayer, fitName, inRound, plural, progress, verdictText, voteRows } from '../../lib/room';
+import { MODES, finalText, findPlayer, fitName, inRound, plural, progress, roundLabel, verdictText, voteRows } from '../../lib/room';
 import Confetti from '../../components/Confetti';
 import Avatar from '../../components/party/Avatar';
 import Countdown from '../../components/party/Countdown';
 import PlayerChip from '../../components/party/PlayerChip';
+import { AnswerTiles, QuizScore } from '../../components/party/Quiz';
 import QrCode from '../../components/party/QrCode';
 import { RoundScores, Standings } from '../../components/party/Results';
 import VoteBoard from '../../components/party/VoteBoard';
@@ -133,6 +134,37 @@ const Discussion = ({ room }: SceneProps) => {
   );
 };
 
+const Question = ({ room }: SceneProps) => {
+  const { players, done, total } = progress(room);
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4">
+      <Countdown room={room} className="text-6xl leading-none" />
+      <Title title={room.quiz!.question}>Talk it over, then answer on your phone. One of you knows, and is lying.</Title>
+      <AnswerTiles room={room} className="text-2xl" />
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        {players.map(player => <PlayerChip key={player.id} player={player} className={cn('transition-opacity', !player.done && 'opacity-35')} />)}
+        <span className="ml-2 text-xl font-bold tabular-nums">{done} of {total}</span>
+      </div>
+    </div>
+  );
+};
+
+const Answer = ({ room }: SceneProps) => {
+  const quiz = room.quiz!;
+  const silent = (quiz.picks ?? []).filter(p => p.choice === null).flatMap(p => findPlayer(room, p.playerId) ?? []);
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-4">
+      <p className={cn('rounded-full px-6 py-1.5 text-2xl font-extrabold', quiz.results.at(-1) ? 'bg-highlight text-background' : 'bg-destructive text-white')}>
+        {quiz.results.at(-1) ? 'Point to the civilians' : 'Point to the imposters'}
+      </p>
+      <h1 className={cn('text-center font-extrabold tracking-tight text-balance', room.players.length > 6 ? 'text-3xl' : 'text-5xl')}>{quiz.question}</h1>
+      <AnswerTiles room={room} className="text-2xl" />
+      {silent.length > 0 && <p className="text-lg text-muted-foreground">No answer from {silent.map(p => p.name).join(', ')}</p>}
+      <QuizScore room={room} className="text-2xl" />
+    </div>
+  );
+};
+
 const Votes = ({ room }: SceneProps) => (
   <div className="flex h-full flex-col justify-center gap-5">
     <Title title="Who voted for whom" />
@@ -191,8 +223,12 @@ const GameOver = ({ room }: SceneProps) => {
     <div className="flex h-full flex-col items-center justify-center gap-6">
       <Confetti />
       <Title title={finalText(room)}>
-        {final.timedOut && 'Time ran out before everyone voted. '}
-        The {config.mode === 'solo' && 'last '}word was <strong className="text-foreground">{final.word}</strong>.
+        {room.quiz ? <QuizScore room={room} /> : (
+          <>
+            {final.timedOut && 'Time ran out before everyone voted. '}
+            The {config.mode === 'solo' && 'last '}word was <strong className="text-foreground">{final.word}</strong>.
+          </>
+        )}
       </Title>
       {config.mode === 'solo' ? <div className="w-full max-w-[52rem]"><Standings room={room} /></div> : (
         <ul className="flex gap-12">
@@ -222,8 +258,12 @@ const Scene = ({ room, origin }: SceneProps & { origin: string }) => {
       return <Discussion room={room} />;
     case 'guessing':
       return <Waiting room={room} title="Everyone is guessing the word" hint="The first to tap it scores extra. Who's taking too long?" doneLabel="Picked" />;
+    case 'question':
+      return <Question key={room.step} room={room} />;
+    case 'answer':
+      return <Answer key={room.step} room={room} />;
     case 'voting':
-      return <Waiting room={room} title="Who's the imposter?" hint={room.voteMsLeft === null
+      return <Waiting room={room} title="Who's the imposter?" hint={room.msLeft === null
         ? 'Vote on your phone. Nobody sees who you picked until the vote closes.'
         : 'Vote on your phone before time runs out, or the imposter wins.'} doneLabel="Voted" />;
     case 'votes':
@@ -258,8 +298,8 @@ const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => 
           {MODES[room.config.mode].name}
           {isPlaying && (
             <span className="font-normal text-muted-foreground">
-              {' '}· Round {room.round}{isSolo && ` of ${room.config.rounds}`}
-              {!isSolo && ` · ${plural(inRound(room).filter(p => p.alive).length, 'player')} left`}
+              {' '}· {roundLabel(room)}
+              {room.config.mode === 'classic' && ` · ${plural(inRound(room).filter(p => p.alive).length, 'player')} left`}
             </span>
           )}
         </p>

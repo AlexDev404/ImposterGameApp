@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { maxImposters, pickImposters } from '../shared/rules';
+import { QUESTIONS } from '../server/domain/questions';
 import { GameError } from '../server/domain/room';
 import { Table, WORDS, seeded } from './helpers';
 
@@ -291,10 +292,10 @@ test('timed: the last clue leads straight to the vote, and the host cannot cut i
   const table = timedVote(4);
   assert.equal(table.phase, 'voting');
   table.time = 10_000;
-  assert.equal(table.view().voteMsLeft, 20_000);
+  assert.equal(table.view().msLeft, 20_000);
   table.next();
   assert.equal(table.phase, 'voting');
-  table.room.expireVote();
+  table.room.expireClock();
   assert.equal(table.phase, 'voting', 'not before time');
 
   assert.equal(timedVote(4, { mode: 'solo' }).phase, 'guessing');
@@ -303,9 +304,9 @@ test('timed: the last clue leads straight to the vote, and the host cannot cut i
 test('timed: the clock stops once everyone has voted', () => {
   const table = timedVote(4);
   for (const id of table.ids) table.room.castVote(id, 'skip');
-  assert.equal(table.view().voteMsLeft, null);
+  assert.equal(table.view().msLeft, null);
   table.time = 60_000;
-  table.room.expireVote();
+  table.room.expireClock();
   assert.equal(table.phase, 'voting');
   table.next();
   assert.equal(table.phase, 'votes');
@@ -317,7 +318,7 @@ test('timed: imposters win if a civilian has not voted in time', () => {
   const [a, b] = table.civilians;
   table.vote({ [a]: imposter, [b]: imposter, [imposter]: a });
   table.time = 30_000;
-  table.room.expireVote();
+  table.room.expireClock();
   assert.equal(table.phase, 'gameover');
   assert.equal(table.view().final!.winner, 'imposters');
   assert.ok(table.view().final!.timedOut);
@@ -328,7 +329,7 @@ test('timed: imposters win if a civilian has not voted in time', () => {
   solo.next();
   solo.vote({ [c]: thief, [d]: thief });
   solo.time = 30_000;
-  solo.room.expireVote();
+  solo.room.expireClock();
   const verdict = solo.view().verdict!;
   assert.ok(verdict.mode === 'solo' && verdict.timedOut);
   assert.deepEqual(verdict.entries.filter(e => e.points > 0).map(e => [e.playerId, e.points]), [[thief, 3]]);
@@ -339,7 +340,7 @@ test('timed: an imposter cannot win by not voting', () => {
   const [imposter] = table.imposters;
   for (const id of table.civilians) table.room.castVote(id, imposter);
   table.time = 30_000;
-  table.room.expireVote();
+  table.room.expireClock();
   assert.equal(table.phase, 'votes');
   table.next();
   assert.equal(outcome(table), 'caught');
@@ -356,14 +357,85 @@ test('timed: someone leaving does not stall the clues or the clock', () => {
   const vote = timedVote(5);
   const [leaver, ...rest] = vote.civilians;
   for (const id of [...rest, ...vote.imposters]) vote.room.castVote(id, 'skip');
-  assert.notEqual(vote.view().voteMsLeft, null);
+  assert.notEqual(vote.view().msLeft, null);
   vote.room.removePlayer(leaver);
-  assert.equal(vote.view().voteMsLeft, null);
+  assert.equal(vote.view().msLeft, null);
 });
 
 test('changing one setting leaves the others alone', () => {
   const { room } = new Table(3);
   room.configure({ mode: 'solo' });
   room.configure({ voteSeconds: 20 });
-  assert.deepEqual(room.state.config, { mode: 'solo', imposterCount: 1, rounds: 3, voteSeconds: 20 });
+  assert.deepEqual(room.state.config, { mode: 'solo', imposterCount: 1, rounds: 3, voteSeconds: 20, questionSeconds: 30 });
+});
+
+/** Everyone answers; `right` of the civilians correctly. The imposter always picks wrong. */
+const answerAll = (table: Table, right: number) => {
+  const { answer } = table.room.state.question!;
+  const { step } = table.room.state;
+  const wrong = (answer + 1) % 4;
+  table.civilians.forEach((id, i) => table.room.answer(id, i < right ? answer : wrong, step));
+  for (const id of table.imposters) table.room.answer(id, wrong, step);
+};
+
+test('quiz: the table needs the most picks on the right answer, and the vote is worth two', () => {
+  const table = started(5, { mode: 'quiz', rounds: 3 });
+  table.advanceTo('question');
+  answerAll(table, 4);
+  assert.equal(table.phase, 'answer', 'closes by itself once everyone has answered');
+  table.next();
+  answerAll(table, 2); // Two against three.
+  table.next();
+  answerAll(table, 1);
+  assert.deepEqual(table.view().quiz!.results, [true, false, false]);
+  assert.deepEqual(table.view().quiz!.score, { civilians: 1, imposters: 2 });
+
+  table.next();
+  assert.equal(table.phase, 'voting');
+  const [imposter] = table.imposters;
+  for (const id of table.civilians) table.room.castVote(id, imposter);
+  table.advanceTo('gameover');
+  assert.deepEqual(table.view().quiz!.score, { civilians: 3, imposters: 2 });
+  assert.equal(table.view().final!.winner, 'civilians');
+});
+
+test('quiz: ties and silence go to the imposters, and first answers are final', () => {
+  const table = started(4, { mode: 'quiz', questionSeconds: 20 });
+  table.advanceTo('question');
+  const { step, question } = table.room.state;
+  const [a, b] = table.civilians;
+  table.room.answer(a, question!.answer, step);
+  table.room.answer(b, (question!.answer + 1) % 4, step);
+  table.room.answer(b, question!.answer, step);
+  table.time = 20_000;
+  table.room.expireClock();
+  assert.equal(table.phase, 'answer');
+  assert.deepEqual(table.view().quiz!.results, [false]);
+  table.next();
+  table.room.answer(a, 0, step);
+  assert.equal(table.view(a).you!.choice, null, 'a late answer does not count for the next question');
+  table.time = 60_000;
+  table.room.expireClock();
+  assert.deepEqual(table.view().quiz!.results, [false, false]);
+});
+
+test('quiz: only the imposter is tipped off, and the number of questions stays odd', () => {
+  const table = started(4, { mode: 'quiz', rounds: 4 });
+  assert.equal(table.room.state.config.rounds, 5);
+  table.advanceTo('question');
+  const { question } = table.room.state;
+  const right = question!.choices[question!.answer];
+  const [imposter] = table.imposters;
+  assert.equal(table.view(imposter).you!.tipOff, right);
+  for (const id of [...table.civilians, null]) {
+    const view = table.view(id);
+    assert.equal(view.you?.tipOff ?? null, null);
+    assert.equal(view.quiz!.answer, null);
+    assert.equal(view.quiz!.picks, null);
+    assert.ok(!/Imposter"/.test(JSON.stringify(view)));
+  }
+});
+
+test('quiz: every question has four different answers', () => {
+  for (const { text, answers } of QUESTIONS) assert.equal(new Set(answers).size, 4, text);
 });

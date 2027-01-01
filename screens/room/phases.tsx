@@ -7,6 +7,7 @@ import { POINTS } from '../../shared/rules';
 import { finalText, findPlayer, fitName, inRound, plural, verdictText } from '../../lib/room';
 import Avatar from '../../components/party/Avatar';
 import Countdown from '../../components/party/Countdown';
+import { AnswerTiles, QuizScore } from '../../components/party/Quiz';
 import { RoundScores, Standings } from '../../components/party/Results';
 import VoteBoard from '../../components/party/VoteBoard';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,7 @@ export const Reveal = ({ room, send }: ActionPhaseProps) => (
     <Heading title="Your secret card" />
     <RoleCard
       you={room.you!}
+      isQuiz={room.config.mode === 'quiz'}
       onSeen={() => !findPlayer(room, room.you!.id)?.done && send({ type: 'markReady' })}
     />
   </div>
@@ -58,6 +60,30 @@ export const Discussion = ({ room }: PhaseProps) => {
         ? <p className="text-center text-muted-foreground">You've been voted out. Keep a straight face.</p>
         : <RoleCard key={room.round} you={room.you!} className="h-36" />}
     </>
+  );
+};
+
+export const Question = ({ room, send }: ActionPhaseProps) => {
+  const you = room.you!;
+  return (
+    <div className="my-auto">
+      <Countdown room={room} className="text-5xl" />
+      <Heading title={room.quiz!.question}>
+        {you.choice !== null ? 'Locked in.' : you.tipOff ? `It's ${you.tipOff}. Talk them out of it.` : 'Talk it over, then tap your answer.'}
+      </Heading>
+      <AnswerTiles room={room} onPick={choice => send({ type: 'answer', choice, step: room.step })} />
+    </div>
+  );
+};
+
+export const Answer = ({ room }: PhaseProps) => {
+  const quiz = room.quiz!;
+  return (
+    <div className="my-auto space-y-4">
+      <Heading title={quiz.results.at(-1) ? 'You got it right' : 'You got it wrong'}>{quiz.question}</Heading>
+      <AnswerTiles room={room} className="grid-cols-1 gap-2" />
+      <QuizScore room={room} />
+    </div>
   );
 };
 
@@ -102,7 +128,7 @@ export const Voting = ({ room, send }: ActionPhaseProps) => {
     <div className="my-auto">
       <Countdown room={room} className="text-6xl" />
       <Heading title="Who's the imposter?">
-        {room.voteMsLeft === null
+        {room.msLeft === null
           ? 'You can change your mind until the host closes the vote.'
           : "Vote before time runs out, or the imposter wins."}
       </Heading>
@@ -177,8 +203,12 @@ export const GameOver = ({ room }: PhaseProps) => {
   return (
     <div className="my-auto space-y-4">
       <Heading title={finalText(room)}>
-        {final.timedOut && 'Time ran out before everyone voted. '}
-        The {config.mode === 'solo' && 'last '}word was <strong className="text-foreground">{final.word}</strong>.
+        {room.quiz ? <QuizScore room={room} /> : (
+          <>
+            {final.timedOut && 'Time ran out before everyone voted. '}
+            The {config.mode === 'solo' && 'last '}word was <strong className="text-foreground">{final.word}</strong>.
+          </>
+        )}
       </Heading>
       {config.mode === 'solo' ? <Standings room={room} /> : (
         <ul className="flex flex-wrap justify-center gap-6">

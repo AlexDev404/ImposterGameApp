@@ -3,8 +3,10 @@ import type {
   VoteTarget,
 } from '../../shared/protocol.ts';
 import {
-  MAX_PLAYERS, MIN_PLAYERS, MIN_WORDS_SOLO, POINTS, WORD_CHOICES, maxImposters, pickImposters, shuffle,
+  MAX_PLAYERS, MAX_QUESTIONS, MIN_PLAYERS, MIN_QUESTIONS, MIN_WORDS_SOLO, POINTS, QUIZ_VOTE_POINTS, WORD_CHOICES,
+  maxImposters, pickImposters, shuffle,
 } from '../../shared/rules.ts';
+import { QUESTIONS, type Question } from './questions.ts';
 
 /** A rule violation worth explaining to the person who caused it. */
 export class GameError extends Error {}
@@ -23,6 +25,7 @@ export interface Player {
   ready: boolean;
   vote: VoteTarget;
   wordGuess: string | null;
+  choice: number | null;
   score: number;
   timesImposter: number;
 }
@@ -43,11 +46,24 @@ export interface RoomState {
   turnOrder: string[];
   speakerIndex: number | null;
   clueRound: number;
-  /** When a timed vote ends. Null if there is no timer, or everyone has voted. */
-  voteDeadline: number | null;
+  /** When a timed vote or question ends. Null if there is no timer, or everyone is done. */
+  deadline: number | null;
   verdict: Verdict | null;
   final: FinalView | null;
+  /** Quiz mode: the current question, with its choices shuffled. */
+  question: { text: string; choices: string[]; answer: number } | null;
+  results: boolean[];
 }
+
+/** One point per question for whoever won it, and a bigger prize for the vote. */
+export const quizScore = ({ results, verdict }: Pick<RoomState, 'results' | 'verdict'>) => {
+  const right = results.filter(Boolean).length;
+  const caught = verdict?.mode === 'classic' && verdict.outcome === 'caught';
+  return {
+    civilians: right + (caught ? QUIZ_VOTE_POINTS : 0),
+    imposters: results.length - right + (verdict && !caught ? QUIZ_VOTE_POINTS : 0),
+  };
+};
 
 /**
  * Write model of a party room: the rules of the game and nothing else. It knows
@@ -58,6 +74,7 @@ export class Room {
   private readonly s: RoomState;
   private words: string[] = [];
   private readonly usedWords = new Set<string>();
+  private readonly usedQuestions = new Set<Question>();
 
   constructor(
     code: string,
@@ -70,7 +87,7 @@ export class Room {
       players: [],
       phase: 'lobby',
       step: 0,
-      config: { mode: 'classic', imposterCount: 1, rounds: 5, voteSeconds: null },
+      config: { mode: 'classic', imposterCount: 1, rounds: 5, voteSeconds: null, questionSeconds: 30 },
       round: 0,
       word: '',
       wordChoices: [],
@@ -78,9 +95,11 @@ export class Room {
       turnOrder: [],
       speakerIndex: null,
       clueRound: 1,
-      voteDeadline: null,
+      deadline: null,
       verdict: null,
       final: null,
+      question: null,
+      results: [],
     };
   }
 
@@ -103,7 +122,7 @@ export class Room {
     this.s.players.push({
       id, name, color,
       connected: false, playing: false, alive: false, gone: false,
-      role: null, ready: false, vote: null, wordGuess: null,
+      role: null, ready: false, vote: null, wordGuess: null, choice: null,
       score: 0, timesImposter: 0,
     });
     if (!this.s.hostId) this.s.hostId = id;
@@ -142,6 +161,9 @@ export class Room {
   configure(changes: Partial<RoomConfig>): void {
     this.requireLobby();
     const config = { ...this.s.config, ...changes };
+    if (config.mode === 'quiz') {
+      config.rounds = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, config.rounds | 1)); // Odd, see QUIZ_VOTE_POINTS.
+    }
     this.s.config = { ...config, imposterCount: Math.min(config.imposterCount, maxImposters(MAX_PLAYERS)) };
   }
 
@@ -151,7 +173,7 @@ export class Room {
     if (this.present().length < MIN_PLAYERS) {
       throw new GameError(`You need at least ${MIN_PLAYERS} players.`);
     }
-    if (unique.length === 0) {
+    if (unique.length === 0 && this.s.config.mode !== 'quiz') {
       throw new GameError('Your word pool is empty. Add some words first.');
     }
     if (this.s.config.mode === 'solo' && unique.length < MIN_WORDS_SOLO) {
@@ -167,13 +189,20 @@ export class Room {
   advance(step: number): void {
     if (step !== this.s.step) return;
     // Closing a timed vote early would dodge what happens when it runs out.
-    if (this.s.voteDeadline !== null) return;
+    if (this.s.phase === 'voting' && this.s.deadline !== null) return;
     const solo = this.s.config.mode === 'solo';
+    const quiz = this.s.config.mode === 'quiz';
     switch (this.s.phase) {
       case 'lobby':
         return;
       case 'reveal':
-        return this.startClues();
+        return quiz ? this.ask() : this.startClues();
+      case 'question':
+        return this.closeQuestion();
+      case 'answer':
+        if (this.s.round >= this.s.config.rounds) return this.enter('voting');
+        this.s.round++;
+        return this.ask();
       case 'discussion':
         return this.endClues();
       case 'guessing':
@@ -184,6 +213,10 @@ export class Room {
         return this.settle();
       case 'verdict':
         if (solo) return this.enter('scores');
+        if (quiz) {
+          const { civilians, imposters } = quizScore(this.s);
+          return this.finish(civilians > imposters ? 'civilians' : 'imposters');
+        }
         if (this.finishIfDecided()) return;
         this.s.round++;
         return this.startClues();
@@ -215,12 +248,13 @@ export class Room {
   }
 
   /**
-   * A timed vote has run out. Imposters win if a civilian hasn't voted. One who
+   * Time is up. In a vote, imposters win if a civilian hasn't voted. One who
    * didn't vote themselves gains nothing by it, or they'd never have to.
    */
-  expireVote(): void {
-    const { phase, voteDeadline } = this.s;
-    if (phase !== 'voting' || voteDeadline === null || this.now() < voteDeadline) return;
+  expireClock(): void {
+    const { phase, deadline } = this.s;
+    if (deadline === null || this.now() < deadline) return;
+    if (phase === 'question') return this.closeQuestion();
     if (this.active().every(p => p.vote !== null || p.role === 'Imposter')) return this.enter('votes');
     if (this.s.config.mode === 'solo') this.settle(true);
     else this.finish('imposters', true);
@@ -245,6 +279,14 @@ export class Room {
     if (player.wordGuess !== null) return;
     player.wordGuess = word;
     if (word === this.s.word) this.s.fastestId ??= id;
+  }
+
+  /** The first answer is final. Ignored if it was meant for an earlier question. */
+  answer(id: string, choice: number, step: number): void {
+    const player = this.activePlayer(id);
+    if (!player || this.s.phase !== 'question' || step !== this.s.step || player.choice !== null) return;
+    player.choice = choice;
+    this.closeQuestionIfAllAnswered();
   }
 
   castVote(id: string, target: string): void {
@@ -289,9 +331,12 @@ export class Room {
   }
 
   private enter(phase: Phase): void {
-    const { voteSeconds } = this.s.config;
+    const { mode, voteSeconds, questionSeconds } = this.s.config;
+    const seconds = phase === 'question' ? questionSeconds
+      : phase === 'voting' && mode !== 'quiz' ? voteSeconds
+      : null;
     this.s.phase = phase;
-    this.s.voteDeadline = phase === 'voting' && voteSeconds !== null ? this.now() + voteSeconds * 1000 : null;
+    this.s.deadline = seconds === null ? null : this.now() + seconds * 1000;
     this.s.step++;
   }
 
@@ -299,8 +344,35 @@ export class Room {
     this.enter(this.s.config.mode === 'solo' ? 'guessing' : 'voting');
   }
 
+  private ask(): void {
+    let fresh = QUESTIONS.filter(q => !this.usedQuestions.has(q));
+    if (fresh.length === 0) {
+      this.usedQuestions.clear();
+      fresh = [...QUESTIONS];
+    }
+    const question = fresh[Math.floor(this.random() * fresh.length)];
+    this.usedQuestions.add(question);
+    const choices = shuffle(question.answers, this.random);
+    this.s.question = { text: question.text, choices, answer: choices.indexOf(question.answers[0]) };
+    for (const player of this.s.players) player.choice = null;
+    this.enter('question');
+  }
+
+  private closeQuestionIfAllAnswered(): void {
+    if (this.active().every(p => p.choice !== null)) this.closeQuestion();
+  }
+
+  /** The table gets it right if the right answer has more picks than any other. */
+  private closeQuestion(): void {
+    const tally = [0, 0, 0, 0];
+    for (const { choice } of this.active()) if (choice !== null) tally[choice]++;
+    const right = this.s.question!.answer;
+    this.s.results.push(tally.every((count, choice) => choice === right || count < tally[right]));
+    this.enter('answer');
+  }
+
   private stopClockIfAllVoted(): void {
-    if (this.active().every(p => p.vote !== null)) this.s.voteDeadline = null;
+    if (this.active().every(p => p.vote !== null)) this.s.deadline = null;
   }
 
   /** Deals a new word and new roles to everyone in the room. */
@@ -309,7 +381,9 @@ export class Room {
     s.players = this.present();
     s.verdict = null;
     s.final = null;
-    s.word = this.pickWord();
+    s.question = null;
+    s.results = [];
+    s.word = s.config.mode === 'quiz' ? '' : this.pickWord();
     const decoys = shuffle(this.words.filter(w => w !== s.word), random).slice(0, WORD_CHOICES - 1);
     s.wordChoices = shuffle([s.word, ...decoys], random);
     s.fastestId = null;
@@ -321,7 +395,7 @@ export class Room {
     );
     s.players.forEach((player, index) => {
       const isImposter = imposters.includes(index);
-      Object.assign(player, { playing: true, alive: true, ready: false, vote: null, wordGuess: null });
+      Object.assign(player, { playing: true, alive: true, ready: false, vote: null, wordGuess: null, choice: null });
       player.role = isImposter ? 'Imposter' : 'Civilian';
       if (isImposter) player.timesImposter++;
     });
@@ -431,7 +505,7 @@ export class Room {
   private withdraw(player: Player): void {
     const { s } = this;
     // Once the votes are on show the round is settled; `advance` deals with what follows.
-    const inPlay: Phase[] = ['reveal', 'discussion', 'guessing', 'voting'];
+    const inPlay: Phase[] = ['reveal', 'discussion', 'guessing', 'question', 'answer', 'voting'];
     if (!player.playing || !inPlay.includes(s.phase)) return;
 
     const wasSpeaking = s.speakerIndex !== null;
@@ -446,6 +520,7 @@ export class Room {
     }
     if (this.finishIfDecided()) return;
     if (s.phase === 'voting') this.stopClockIfAllVoted();
+    if (s.phase === 'question') this.closeQuestionIfAllAnswered();
     // The last one to give a clue walked out, and there's no talking it out.
     if (s.phase === 'discussion' && wasSpeaking && s.speakerIndex === null && s.config.voteSeconds !== null) this.endClues();
   }
@@ -486,11 +561,13 @@ export class Room {
     const { s } = this;
     s.players = this.present();
     for (const player of s.players) {
-      Object.assign(player, { playing: false, alive: false, role: null, vote: null, wordGuess: null, score: 0 });
+      Object.assign(player, { playing: false, alive: false, role: null, vote: null, wordGuess: null, choice: null, score: 0 });
     }
     s.turnOrder = [];
     s.verdict = null;
     s.final = null;
+    s.question = null;
+    s.results = [];
     s.round = 0;
     this.enter('lobby');
   }

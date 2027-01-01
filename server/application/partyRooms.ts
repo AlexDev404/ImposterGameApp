@@ -9,8 +9,8 @@ export class NotFoundError extends Error {}
 export class ForbiddenError extends Error {}
 
 const ROOM_GONE = "That room doesn't exist. Check the code, or start a new one.";
-/** Lets votes that were cast in the last moment arrive. */
-const VOTE_GRACE_MS = 500;
+/** Lets votes and answers that were sent in the last moment arrive. */
+const GRACE_MS = 500;
 const NOT_IN_ROOM = "You're no longer in this room.";
 
 /** One handler per command. They only ever change the room; they return nothing. */
@@ -19,6 +19,7 @@ const handlers: {
 } = {
   markReady: (room, playerId) => room.markReady(playerId),
   guessWord: (room, playerId, { word }) => room.guessWord(playerId, word),
+  answer: (room, playerId, { choice, step }) => room.answer(playerId, choice, step),
   castVote: (room, playerId, { target }) => room.castVote(playerId, target),
   claimHost: (room, playerId) => room.claimHost(playerId),
   leave: (room, playerId) => room.removePlayer(playerId),
@@ -124,18 +125,18 @@ export class PartyRooms {
 
   private publish(session: RoomSession): void {
     session.lastActive = Date.now();
-    this.scheduleVoteTimer(session);
+    this.scheduleClock(session);
     for (const wake of [...session.streams.keys()]) wake();
   }
 
-  /** The room knows when a timed vote ends, but not when that moment has come. */
-  private scheduleVoteTimer(session: RoomSession): void {
-    clearTimeout(session.voteTimer);
-    const { voteDeadline } = session.room.state;
-    if (voteDeadline === null) return;
-    session.voteTimer = setTimeout(() => {
-      session.room.expireVote();
+  /** The room knows when its clock runs out, but not when that moment has come. */
+  private scheduleClock(session: RoomSession): void {
+    clearTimeout(session.clock);
+    const { deadline } = session.room.state;
+    if (deadline === null) return;
+    session.clock = setTimeout(() => {
+      session.room.expireClock();
       this.publish(session);
-    }, Math.max(0, voteDeadline - Date.now()) + VOTE_GRACE_MS);
+    }, Math.max(0, deadline - Date.now()) + GRACE_MS);
   }
 }

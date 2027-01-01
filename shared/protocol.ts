@@ -10,7 +10,7 @@
  */
 
 /** classic: the group votes imposters out. solo: everyone plays for their own points. */
-export type GameMode = 'classic' | 'solo';
+export type GameMode = 'classic' | 'solo' | 'quiz';
 
 /**
  * The host moves the game from one phase to the next by hand; nothing is on a timer.
@@ -19,12 +19,16 @@ export type GameMode = 'classic' | 'solo';
  *            → discussion (next round) or gameover
  *   solo:    lobby → reveal → discussion → guessing → voting → votes → verdict
  *            → scores → reveal (next word) or gameover
+ *   quiz:    lobby → reveal → question → answer (repeated) → voting → votes
+ *            → verdict → gameover
  */
 export type Phase =
   | 'lobby'
   | 'reveal'
   | 'discussion'
   | 'guessing'
+  | 'question'
+  | 'answer'
   | 'voting'
   | 'votes'
   | 'verdict'
@@ -36,13 +40,15 @@ export type Role = 'Imposter' | 'Civilian';
 export interface RoomConfig {
   mode: GameMode;
   imposterCount: number;
-  /** Number of words played in solo mode. Ignored in classic mode. */
+  /** Number of words in solo mode, or questions in quiz mode. Ignored in classic mode. */
   rounds: number;
   /**
    * Null to talk it out before an untimed vote. Otherwise the clues lead straight
    * to a vote with this many seconds on the clock.
    */
   voteSeconds: number | null;
+  /** Quiz mode: time to answer each question. */
+  questionSeconds: number;
 }
 
 export interface PlayerView {
@@ -108,6 +114,18 @@ export interface FinalView {
   standings: { playerId: string; score: number; place: number }[];
 }
 
+export interface QuizView {
+  question: string;
+  choices: string[];
+  /** How each question so far went: true if most of the table got it right. */
+  results: boolean[];
+  /** Points so far. The vote counts once there is a verdict. */
+  score: { civilians: number; imposters: number };
+  /** Index of the right choice, and what everyone picked. Only once the question is over. */
+  answer: number | null;
+  picks: { playerId: string; choice: number | null }[] | null;
+}
+
 /** What only this player may know. */
 export interface PrivateView {
   id: string;
@@ -122,6 +140,10 @@ export interface PrivateView {
    */
   wordChoices: string[] | null;
   wordGuess: string | null;
+  /** Quiz mode: the choice they locked in. */
+  choice: number | null;
+  /** Quiz mode: the right answer, which only imposters get to see beforehand. */
+  tipOff: string | null;
 }
 
 export interface RoomView {
@@ -139,12 +161,14 @@ export interface RoomView {
   /** Whose clue it is, or null once the floor is open. */
   speakerId: string | null;
   clueRound: number;
-  /** Milliseconds left to vote, or null if the clock isn't running. */
-  voteMsLeft: number | null;
+  /** Milliseconds left to vote or answer, or null if the clock isn't running. */
+  msLeft: number | null;
   /** Who voted for whom. Only present once the host has revealed the votes. */
   votes: VoteView[] | null;
   verdict: Verdict | null;
   final: FinalView | null;
+  /** Quiz mode, from the first question on. */
+  quiz: QuizView | null;
   /** Absent on the TV display. */
   you: PrivateView | null;
 }

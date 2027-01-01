@@ -15,8 +15,8 @@ export interface RoomSession {
   /** Open event streams: one per connected tab, keyed by a callback that wakes it. */
   readonly streams: Map<() => void, { playerId: string | null }>;
   lastActive: number;
-  /** Fires when a timed vote runs out. */
-  voteTimer?: ReturnType<typeof setTimeout>;
+  /** Fires when a timed vote or question runs out. */
+  clock?: ReturnType<typeof setTimeout>;
 }
 
 /** In-memory rooms. They live as long as the party does. */

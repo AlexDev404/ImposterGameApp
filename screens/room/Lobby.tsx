@@ -2,7 +2,8 @@ import { X } from 'lucide-react';
 import type { Command } from '../../shared/commands';
 import type { GameMode, RoomConfig, RoomView } from '../../shared/protocol';
 import {
-  DEFAULT_VOTE_SECONDS, MAX_PLAYERS, MAX_ROUNDS, MAX_VOTE_SECONDS, MIN_ROUNDS, MIN_VOTE_SECONDS, maxImposters,
+  DEFAULT_VOTE_SECONDS, MAX_PLAYERS, MAX_QUESTIONS, MAX_QUESTION_SECONDS, MAX_ROUNDS, MAX_VOTE_SECONDS,
+  MIN_QUESTIONS, MIN_QUESTION_SECONDS, MIN_ROUNDS, MIN_VOTE_SECONDS, maxImposters,
 } from '../../shared/rules';
 import type { Level } from '../../words';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
@@ -58,12 +59,12 @@ const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
                 type="single"
                 variant="outline"
                 aria-label="Game mode"
-                className="grid w-full grid-cols-2"
+                className="grid w-full grid-cols-3"
                 value={config.mode}
                 onValueChange={mode => mode && configure({ mode: mode as GameMode })}
               >
-                {(['classic', 'solo'] as const).map(mode => (
-                  <ToggleGroupItem key={mode} value={mode} className="h-12 text-base data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                {(['classic', 'solo', 'quiz'] as const).map(mode => (
+                  <ToggleGroupItem key={mode} value={mode} className="h-12 px-1 text-sm data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
                     {MODES[mode].name}
                   </ToggleGroupItem>
                 ))}
@@ -85,32 +86,55 @@ const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
                   onChange={rounds => configure({ rounds })}
                 />
               )}
-              <div>
-                <SwitchField
-                  label="Talk it out before voting"
-                  checked={config.voteSeconds === null}
-                  onChange={talk => configure({ voteSeconds: talk ? null : DEFAULT_VOTE_SECONDS })}
-                />
-                {config.voteSeconds !== null && (
-                  <>
-                    <p className="mb-4 text-sm text-muted-foreground">
-                      Clues lead straight to a timed vote. If someone hasn't voted when time runs out, the imposter wins.
-                    </p>
-                    <SliderField
-                      label="Seconds to vote"
-                      value={config.voteSeconds}
-                      min={MIN_VOTE_SECONDS}
-                      max={MAX_VOTE_SECONDS}
-                      step={5}
-                      onChange={voteSeconds => configure({ voteSeconds })}
+              {config.mode === 'quiz' ? (
+                <>
+                  <SliderField
+                    label="Questions"
+                    value={config.rounds}
+                    min={MIN_QUESTIONS}
+                    max={MAX_QUESTIONS}
+                    step={2}
+                    onChange={rounds => configure({ rounds })}
+                  />
+                  <SliderField
+                    label="Seconds to answer"
+                    value={config.questionSeconds}
+                    min={MIN_QUESTION_SECONDS}
+                    max={MAX_QUESTION_SECONDS}
+                    step={5}
+                    onChange={questionSeconds => configure({ questionSeconds })}
+                  />
+                </>
+              ) : (
+                <>
+                  <div>
+                    <SwitchField
+                      label="Talk it out before voting"
+                      checked={config.voteSeconds === null}
+                      onChange={talk => configure({ voteSeconds: talk ? null : DEFAULT_VOTE_SECONDS })}
                     />
-                  </>
-                )}
-              </div>
-              <LevelField levels={levels} onChange={setLevels} />
-              <p className="text-sm text-muted-foreground">
-                Words come from this phone's word pool ({plural(wordCount, 'word')}).
-              </p>
+                    {config.voteSeconds !== null && (
+                      <>
+                        <p className="mb-4 text-sm text-muted-foreground">
+                          Clues lead straight to a timed vote. If someone hasn't voted when time runs out, the imposter wins.
+                        </p>
+                        <SliderField
+                          label="Seconds to vote"
+                          value={config.voteSeconds}
+                          min={MIN_VOTE_SECONDS}
+                          max={MAX_VOTE_SECONDS}
+                          step={5}
+                          onChange={voteSeconds => configure({ voteSeconds })}
+                        />
+                      </>
+                    )}
+                  </div>
+                  <LevelField levels={levels} onChange={setLevels} />
+                  <p className="text-sm text-muted-foreground">
+                    Words come from this phone's word pool ({plural(wordCount, 'word')}).
+                  </p>
+                </>
+              )}
             </>
           ) : (
             <div>

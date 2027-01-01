@@ -45,6 +45,9 @@ const HostControls = ({ room, send, words }: HostControlsProps) => {
       );
     }
     case 'reveal':
+      if (room.config.mode === 'quiz') {
+        return nextWhenDone('First question', "Some players haven't seen their card", "They won't know which side they're on.");
+      }
       return nextWhenDone('Start the clues', "Some players haven't seen their card", 'They can still look at it during the clues.');
     case 'discussion': {
       const toVote = isSolo ? 'Guess the word' : 'Open the vote';
@@ -68,9 +71,13 @@ const HostControls = ({ room, send, words }: HostControlsProps) => {
     }
     case 'guessing':
       return nextWhenDone('Open the vote', `${plural(total - done, 'player')} still guessing`, "An imposter who hasn't picked a word can't steal it.");
+    case 'question':
+      return nextWhenDone('Show the answer', `${plural(total - done, 'player')} still to answer`, "Their answer won't count if you close the question now.");
+    case 'answer':
+      return next(room.round < room.config.rounds ? 'Next question' : 'Vote on who rigged it');
     case 'voting':
       // The clock closes a timed vote, unless everyone is done before that.
-      if (room.voteMsLeft !== null) return <Button size="xl" disabled>Waiting for votes ({done}/{total})</Button>;
+      if (room.msLeft !== null) return <Button size="xl" disabled>Waiting for votes ({done}/{total})</Button>;
       return nextWhenDone('Reveal the votes', `${plural(total - done, 'player')} still to vote`, "Their vote won't count if you close the vote now.");
     case 'votes':
       return next(isSolo ? 'Unmask the imposter' : 'Reveal the verdict');

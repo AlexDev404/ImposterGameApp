@@ -6,12 +6,12 @@ import type { Level } from '../../words';
 import { useRoom } from '../../hooks/useRoom';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { sendCommand, type Seat } from '../../lib/api';
-import { MODES, findPlayer } from '../../lib/room';
+import { MODES, findPlayer, roundLabel } from '../../lib/room';
 import ConfirmButton from '../../components/ConfirmButton';
 import { Button } from '@/components/ui/button';
 import HostControls from './HostControls';
 import Lobby from './Lobby';
-import { Discussion, GameOver, Guessing, Reveal, Scores, VerdictPanel, Votes, Voting } from './phases';
+import { Answer, Discussion, GameOver, Guessing, Question, Reveal, Scores, VerdictPanel, Votes, Voting } from './phases';
 
 interface RoomScreenProps {
   seat: Seat;
@@ -75,6 +75,8 @@ const RoomScreen = ({ seat, words, levels, setLevels, onExit, onVibrate }: RoomS
       case 'reveal': return <Reveal key={room.step} room={room} send={send} />;
       case 'discussion': return <Discussion room={room} />;
       case 'guessing': return <Guessing room={room} send={send} />;
+      case 'question': return <Question room={room} send={send} />;
+      case 'answer': return <Answer key={room.step} room={room} />;
       case 'voting': return <Voting room={room} send={send} />;
       case 'votes': return <Votes key={room.step} room={room} />;
       case 'verdict': return <VerdictPanel key={room.step} room={room} />;
@@ -89,7 +91,7 @@ const RoomScreen = ({ seat, words, levels, setLevels, onExit, onVibrate }: RoomS
           <p className="font-mono text-lg leading-tight font-bold tracking-widest">{room.code}</p>
           <p className="truncate text-sm text-muted-foreground">
             {MODES[room.config.mode].name}
-            {isPlaying && ` · Round ${room.round}${room.config.mode === 'solo' ? ` of ${room.config.rounds}` : ''}`}
+            {isPlaying && ` · ${roundLabel(room)}`}
           </p>
         </div>
         <div className="flex shrink-0">
@@ -99,7 +101,7 @@ const RoomScreen = ({ seat, words, levels, setLevels, onExit, onVibrate }: RoomS
               size="icon-lg"
               aria-label="End game"
               title="End the game for everyone?"
-              description="The word and the imposters are revealed, and you go back to the lobby from there."
+              description="Everyone finds out who the imposters were, and you go back to the lobby from there."
               confirmLabel="End game"
               onConfirm={() => send({ type: 'endGame' })}
             >

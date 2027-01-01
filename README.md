@@ -34,6 +34,7 @@ The iOS app has been sent for review to Apple! The app works amazingly on the ph
 * **Clean, Modern Interface:** Beautiful design optimized for mobile.
 * **Quick Setup:** Start a game in seconds with customizable settings.
 * **Word Pool:** Starts with over 1,300 words in three levels, Easy, Medium and Hard, to play separately or mixed. They're mostly hand-picked from [pq-words](https://github.com/Pandaqi/pq-words) (MIT). Add your own or remove any.
+* **Rigged Quiz:** A trivia game where one of you knows every answer, and is lying.
 * **Themes:** Light, Dark or matching your device, plus Midnight, Forest, Sunset, Terminal and Bubblegum.
 * **Strategic Gameplay:** Bluffing, deduction, and social interaction at its best.
 
@@ -54,7 +55,7 @@ Clues are given out loud, so nobody types anything. Phones are for your secret c
 
 1. One person taps **Party Room → Start a new room**. They're the host, and they play too.
 2. Everyone else scans the QR code, or opens the address and enters the four-letter code. 3 to 12 players.
-3. The host picks a mode and taps through the game: cards, clues, discussion, vote, votes revealed, verdict. Nothing is on a timer.
+3. The host picks a mode and taps through the game: cards, clues, discussion, vote, votes revealed, verdict. Nothing is on a timer unless you pick *No talking* (below) or the quiz.
 
 <p align="center">
   <img src="docs/screenshots/phone-home.webp" alt="Home screen with Party Room and Pass the Phone" width="24%">
@@ -97,6 +98,18 @@ Open the same address on a TV, or on a laptop you cast from, choose **Use this s
 | --- | --- |
 | ![Everyone is guessing the word](docs/screenshots/tv-guessing.webp) | ![Scores after a round, with what earned them](docs/screenshots/tv-scores.webp) |
 | **Guessing** the word | **Scores** after every round |
+
+**Rigged quiz.** A Kahoot-style quiz with a traitor, inspired by [an old Kahoot clone](https://github.com/AlexDev404/kahoot_clone). Everyone is on one team except the imposter, who sees the right answer to every question and wants the others to miss it.
+
+1. A question comes up with four answers. Talk it over, then tap yours before time runs out (10 to 90 seconds). The first tap is final.
+2. If the right answer gets more taps than any other, the civilians score a point. Otherwise, ties included, the imposters do.
+3. Everyone sees who picked what, so watch who keeps steering you wrong.
+4. After 3 to 9 questions, vote on who rigged it. Catching an imposter is worth 2 points to the civilians; missing is worth 2 to the imposters. Most points wins.
+
+| | |
+| --- | --- |
+| ![A quiz question with four answers and a countdown](docs/screenshots/tv-question.webp) | ![The right answer, who picked what, and the score](docs/screenshots/tv-answer.webp) |
+| **Question**, with a countdown | **Answer**, and who picked what |
 
 ## Local Development Setup
 
@@ -141,6 +154,7 @@ React 19, Tailwind CSS 4 and [shadcn/ui](https://ui.shadcn.com) in the browser; 
 | `shared/commands.ts` | Everything a browser may ask for, validated with Zod |
 | `server/application/partyRooms.ts` | Command handlers, and who may send what |
 | `server/domain/room.ts` | Write model: the rules of the game |
+| `server/domain/questions.ts` | The quiz questions. Add your own here |
 | `server/application/queries.ts` | Read model: what each phone or TV may see |
 | `server/app.ts` | HTTP: commands are `POST`ed, views are streamed back as server-sent events |
 | `screens/room`, `screens/display` | The phone and TV screens |
