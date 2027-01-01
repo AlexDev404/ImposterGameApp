@@ -1,10 +1,10 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { toast } from 'sonner';
 import { Screen, Settings, GameState, GameHistoryEntry } from './types';
 import useLocalStorage from './hooks/useLocalStorage';
 import { useTheme } from './hooks/useTheme';
 import { LOCAL_STORAGE_KEYS, DEFAULT_SETTINGS, MAX_HISTORY_SIZE } from './constants';
-import { STARTER_WORDS } from './words';
+import { LEVELS, STARTER_WORDS, wordsAtLevels, type Level } from './words';
 import { pickImposters } from './shared/rules';
 import type { Seat } from './lib/api';
 import { clearSeat, loadSeat, saveSeat } from './lib/seat';
@@ -40,11 +40,14 @@ const App: React.FC = () => {
   const [seat, setSeat] = useState<Seat | null>(opened.seat);
   const [roomCode, setRoomCode] = useState(opened.roomCode);
   const [wordPool, setWordPool] = useLocalStorage<string[]>(LOCAL_STORAGE_KEYS.WORDS, STARTER_WORDS);
+  const [levels, setLevels] = useLocalStorage<Level[]>(LOCAL_STORAGE_KEYS.LEVELS, [...LEVELS]);
   const [settings, setSettings] = useLocalStorage<Settings>(LOCAL_STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
   const [gameHistory, setGameHistory] = useLocalStorage<GameHistoryEntry[]>(LOCAL_STORAGE_KEYS.GAME_HISTORY, []);
   const [gameState, setGameState] = useState<GameState | null>(null);
 
   useTheme(settings.theme);
+
+  const words = useMemo(() => wordsAtLevels(wordPool, levels), [wordPool, levels]);
 
   const navigate = (newScreen: Screen) => {
     setScreen(newScreen);
@@ -83,11 +86,11 @@ const App: React.FC = () => {
    * chosen again, promoting a more balanced distribution over time.
    */
   const startGame = (playerCount: number, imposterCount: number) => {
-    if (wordPool.length === 0) {
+    if (words.length === 0) {
         alert("Please add words to the Word Pool before starting a game.");
         return;
     }
-    const secretWord = wordPool[Math.floor(Math.random() * wordPool.length)];
+    const secretWord = words[Math.floor(Math.random() * words.length)];
     
     // Count how often each position was imposter in past games with this many
     // players, so that the selection can even it out.
@@ -130,7 +133,7 @@ const App: React.FC = () => {
       case Screen.Home:
         return <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
       case Screen.Setup:
-        return <SetupScreen onStartGame={startGame} onNavigate={navigate} wordCount={wordPool.length} onVibrate={handleVibrate} />;
+        return <SetupScreen onStartGame={startGame} onNavigate={navigate} wordCount={words.length} levels={levels} setLevels={setLevels} onVibrate={handleVibrate} />;
       case Screen.WordPool:
         return <WordPoolScreen wordPool={wordPool} setWordPool={setWordPool} onNavigate={navigate} onVibrate={handleVibrate} />;
       case Screen.Settings:
@@ -143,7 +146,7 @@ const App: React.FC = () => {
       case Screen.Party:
         return <PartyScreen initialCode={roomCode} onSeated={takeSeat} onBack={() => goHome()} onVibrate={handleVibrate} />;
       case Screen.Room:
-        return seat ? <RoomScreen seat={seat} wordPool={wordPool} onExit={goHome} onVibrate={handleVibrate} /> : <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
+        return seat ? <RoomScreen seat={seat} words={words} levels={levels} setLevels={setLevels} onExit={goHome} onVibrate={handleVibrate} /> : <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
       case Screen.Display:
         return <DisplayScreen initialCode={roomCode} onExit={() => goHome()} />;
       default:

@@ -4,6 +4,7 @@ export const MAX_HISTORY_SIZE = 20;
 
 export const LOCAL_STORAGE_KEYS = {
   WORDS: 'imposter_words',
+  LEVELS: 'imposter_levels',
   SETTINGS: 'imposter_settings',
   GAME_HISTORY: 'imposter_game_history',
 };

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { MAX_WORD_LENGTH } from '../shared/rules';
-import { STARTER_WORDS } from '../words';
+import { STARTER_WORDS, levelOf } from '../words';
+import { LEVEL_NAMES } from '../components/LevelField';
 import { Screen } from '../types';
 import ScreenHeader from '../components/ScreenHeader';
 import { Button } from '@/components/ui/button';
@@ -57,7 +58,8 @@ const WordPoolScreen = ({ wordPool, setWordPool, onNavigate, onVibrate }: WordPo
       <ul className="-mr-2 min-h-0 grow space-y-2 overflow-y-auto pr-2">
         {matches.map(word => (
           <li key={word} className="flex items-center justify-between gap-2 rounded-lg bg-secondary py-1.5 pr-1.5 pl-4">
-            <span className="min-w-0 text-lg break-words">{word}</span>
+            <span className="min-w-0 grow text-lg break-words">{word}</span>
+            <span className="text-sm text-muted-foreground">{LEVEL_NAMES[levelOf(word)!] ?? 'Yours'}</span>
             <Button
               variant="ghost"
               size="icon-lg"

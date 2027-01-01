@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Flag, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Command } from '../../shared/commands';
+import type { Level } from '../../words';
 import { useRoom } from '../../hooks/useRoom';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { sendCommand, type Seat } from '../../lib/api';
@@ -14,13 +15,16 @@ import { Discussion, GameOver, Guessing, Reveal, Scores, VerdictPanel, Votes, Vo
 
 interface RoomScreenProps {
   seat: Seat;
-  wordPool: string[];
+  /** What the host's game draws from. */
+  words: string[];
+  levels: Level[];
+  setLevels: (levels: Level[]) => void;
   onExit: (message?: string) => void;
   onVibrate: () => void;
 }
 
 /** A player's phone in a party room. */
-const RoomScreen = ({ seat, wordPool, onExit, onVibrate }: RoomScreenProps) => {
+const RoomScreen = ({ seat, words, levels, setLevels, onExit, onVibrate }: RoomScreenProps) => {
   const { room, live, ended } = useRoom(seat);
   useWakeLock();
 
@@ -55,7 +59,7 @@ const RoomScreen = ({ seat, wordPool, onExit, onVibrate }: RoomScreenProps) => {
   const isPlaying = phase !== 'lobby' && phase !== 'gameover';
 
   const renderPhase = () => {
-    if (phase === 'lobby') return <Lobby room={room} send={send} wordCount={wordPool.length} />;
+    if (phase === 'lobby') return <Lobby room={room} send={send} wordCount={words.length} levels={levels} setLevels={setLevels} />;
     if (phase === 'gameover') return <GameOver room={room} />;
     if (!me.playing) {
       return (
@@ -123,7 +127,7 @@ const RoomScreen = ({ seat, wordPool, onExit, onVibrate }: RoomScreenProps) => {
       <div className="-mx-4 flex min-h-0 grow flex-col overflow-y-auto px-4 py-4">{renderPhase()}</div>
 
       <footer className="shrink-0 pt-2">
-        {you.isHost && <HostControls room={room} send={send} wordPool={wordPool} />}
+        {you.isHost && <HostControls room={room} send={send} words={words} />}
         {!you.isHost && host?.connected && (
           <p className="py-2 text-center text-muted-foreground">{host.name} moves the game along.</p>
         )}

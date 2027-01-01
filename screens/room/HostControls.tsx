@@ -8,11 +8,11 @@ import { Button } from '@/components/ui/button';
 interface HostControlsProps {
   room: RoomView;
   send: (command: Command) => void;
-  wordPool: string[];
+  words: string[];
 }
 
 /** The host's remote control: always one big button for whatever comes next. */
-const HostControls = ({ room, send, wordPool }: HostControlsProps) => {
+const HostControls = ({ room, send, words }: HostControlsProps) => {
   const { phase, step } = room;
   const isSolo = room.config.mode === 'solo';
   const { done, total } = progress(room);
@@ -39,7 +39,7 @@ const HostControls = ({ room, send, wordPool }: HostControlsProps) => {
     case 'lobby': {
       const missing = MIN_PLAYERS - room.players.length;
       return (
-        <Button size="xl" disabled={missing > 0} onClick={() => send({ type: 'startGame', words: wordPool })}>
+        <Button size="xl" disabled={missing > 0} onClick={() => send({ type: 'startGame', words })}>
           {missing > 0 ? `Waiting for ${plural(missing, 'more player')}` : 'Start game'}
         </Button>
       );

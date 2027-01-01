@@ -2,10 +2,12 @@ import { X } from 'lucide-react';
 import type { Command } from '../../shared/commands';
 import type { GameMode, RoomConfig, RoomView } from '../../shared/protocol';
 import { MAX_PLAYERS, MAX_ROUNDS, MIN_ROUNDS, maxImposters } from '../../shared/rules';
+import type { Level } from '../../words';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
 import { MODES, plural } from '../../lib/room';
 import Avatar from '../../components/party/Avatar';
 import QrCode from '../../components/party/QrCode';
+import LevelField from '../../components/LevelField';
 import SliderField from '../../components/SliderField';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,9 +18,11 @@ interface LobbyProps {
   room: RoomView;
   send: (command: Command) => void;
   wordCount: number;
+  levels: Level[];
+  setLevels: (levels: Level[]) => void;
 }
 
-const Lobby = ({ room, send, wordCount }: LobbyProps) => {
+const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
   const { config, players, you } = room;
   const origin = useJoinOrigin();
   const isHost = you?.isHost ?? false;
@@ -78,6 +82,7 @@ const Lobby = ({ room, send, wordCount }: LobbyProps) => {
                   onChange={rounds => configure({ rounds })}
                 />
               )}
+              <LevelField levels={levels} onChange={setLevels} />
               <p className="text-sm text-muted-foreground">
                 Words come from this phone's word pool ({plural(wordCount, 'word')}).
               </p>
