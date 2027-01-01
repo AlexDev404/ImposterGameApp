@@ -21,6 +21,7 @@ export const MODES: Record<GameMode, { name: string; summary: string; rules: str
       `Accuse an imposter: +${POINTS.sharpEye}, and +${POINTS.loneWolf} more if you're the only one who saw it. So don't share your hunch.`,
       `Innocent but accused: +${POINTS.decoy} per accuser, up to ${POINTS.maxDecoy}. Acting guilty pays.`,
       `Imposter: +${POINTS.getaway} if less than half the others accuse you, +${POINTS.heist} if you pick out the secret word.`,
+      `First to tap the secret word: +${POINTS.fastest}, or +${POINTS.fastestImposter} for an imposter. Your first tap is final.`,
     ],
   },
 };
@@ -31,6 +32,7 @@ export const REASONS: Record<PointReason, string> = {
   decoy: 'Decoy',
   getaway: 'Got away',
   heist: 'Stole the word',
+  fastest: 'Fastest tap',
 };
 
 export const findPlayer = (room: RoomView, id: string | null | undefined): PlayerView | undefined =>

@@ -37,6 +37,8 @@ export interface RoomState {
   round: number;
   word: string;
   wordChoices: string[];
+  /** Who tapped the secret word first this round. */
+  fastestId: string | null;
   /** Everyone taking part in the current round, in the order they give clues. */
   turnOrder: string[];
   speakerIndex: number | null;
@@ -66,6 +68,7 @@ export class Room {
       round: 0,
       word: '',
       wordChoices: [],
+      fastestId: null,
       turnOrder: [],
       speakerIndex: null,
       clueRound: 1,
@@ -213,9 +216,11 @@ export class Room {
 
   guessWord(id: string, word: string): void {
     const player = this.activePlayer(id);
-    if (player && this.s.phase === 'guessing' && this.s.wordChoices.includes(word)) {
-      player.wordGuess = word;
-    }
+    if (!player || this.s.phase !== 'guessing' || !this.s.wordChoices.includes(word)) return;
+    // It's a race, so the first tap is final. Otherwise an imposter could just try every word.
+    if (player.wordGuess !== null) return;
+    player.wordGuess = word;
+    if (word === this.s.word) this.s.fastestId ??= id;
   }
 
   castVote(id: string, target: string): void {
@@ -272,6 +277,7 @@ export class Room {
     s.word = this.pickWord();
     const decoys = shuffle(this.words.filter(w => w !== s.word), random).slice(0, WORD_CHOICES - 1);
     s.wordChoices = shuffle([s.word, ...decoys], random);
+    s.fastestId = null;
 
     const imposters = pickImposters(
       s.players.map(p => p.timesImposter),
@@ -374,6 +380,9 @@ export class Room {
         if (player.wordGuess === this.s.word) award('heist', POINTS.heist);
       } else if (accusers > 0) {
         award('decoy', Math.min(accusers * POINTS.decoy, POINTS.maxDecoy));
+      }
+      if (player.id === this.s.fastestId) {
+        award('fastest', player.role === 'Imposter' ? POINTS.fastestImposter : POINTS.fastest);
       }
       return { playerId: player.id, points: reasons.reduce((sum, r) => sum + r.points, 0), reasons };
     });

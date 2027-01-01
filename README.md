@@ -87,7 +87,7 @@ Open the same address on a TV, or on a laptop you cast from, choose **Use this s
 
 **Team vote.** Civilians work together. The player with the most votes is out; ties and skips spare everyone. Civilians win when the last imposter is out, imposters win once they match the civilians in number.
 
-**Free-for-all.** Everyone plays for themselves and nobody is voted out. Every round has a new word and new imposters. After the clues, everyone picks the word from a list of six (so the imposter's guess doesn't stand out), then accuses someone in secret. Most points after the last round wins.
+**Free-for-all.** Everyone plays for themselves and nobody is voted out. Every round has a new word and new imposters. After the clues, everyone races to tap the word in a list of six (first tap is final, and the imposter has to guess), then accuses someone in secret. Most points after the last round wins.
 
 | You are | You get points for | Points |
 | --- | --- | --- |
@@ -96,6 +96,7 @@ Open the same address on a TV, or on a laptop you cast from, choose **Use this s
 | A civilian | Each player who accuses you | +1, up to 3 |
 | An imposter | Being accused by fewer than half of the others | +3 |
 | An imposter | Picking the secret word | +2 |
+| Anyone | Being the first to tap the secret word | +1, or +2 for an imposter |
 
 | | |
 | --- | --- |

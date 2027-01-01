@@ -131,13 +131,37 @@ test('solo: points reward sharp eyes, decoys, getaways and stolen words', () => 
   assert.ok(verdict.mode === 'solo');
   const points = Object.fromEntries(verdict.entries.map(entry => [entry.playerId, entry.points]));
   assert.deepEqual(points, {
-    [a]: 3, // Sharp eye and lone wolf. Knowing the word earns a civilian nothing.
+    [a]: 3, // Sharp eye and lone wolf. Second to the word, so nothing for that.
     [b]: 0,
     [c]: 3, // Accused four times, capped at three.
     [d]: 1,
     [e]: 0,
-    [imposter]: 5, // Getaway and heist.
+    [imposter]: 7, // Getaway, heist and fastest.
   });
+});
+
+test('solo: only the first right tap is fastest, and a first tap is final', () => {
+  const table = started(5, { mode: 'solo' });
+  const [imposter] = table.imposters;
+  const [a, b, c] = table.civilians;
+  const { word, wordChoices } = table.room.state;
+  table.advanceTo('guessing');
+  table.room.guessWord(imposter, wordChoices.find(choice => choice !== word)!);
+  table.room.guessWord(imposter, word);
+  for (const id of [a, b, c]) table.room.guessWord(id, word);
+  table.advanceTo('verdict');
+  const verdict = table.view().verdict!;
+  assert.ok(verdict.mode === 'solo');
+  const reasons = (id: string) => verdict.entries.find(e => e.playerId === id)!.reasons;
+  assert.deepEqual(reasons(a), [{ reason: 'fastest', points: 1 }]);
+  assert.deepEqual(reasons(b), []);
+  assert.deepEqual(reasons(imposter).map(r => r.reason), ['getaway']);
+
+  table.advanceTo('guessing');
+  table.advanceTo('verdict');
+  const next = table.view().verdict!;
+  assert.ok(next.mode === 'solo');
+  assert.ok(next.entries.every(e => e.reasons.every(r => r.reason !== 'fastest')), 'nobody is fastest if nobody taps');
 });
 
 test('solo: an imposter accused by half the others does not get away', () => {

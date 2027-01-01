@@ -3,7 +3,8 @@ import { Check } from 'lucide-react';
 import { cn } from 'cn';
 import type { Command } from '../../shared/commands';
 import type { RoomView } from '../../shared/protocol';
-import { finalText, findPlayer, fitName, inRound, verdictText } from '../../lib/room';
+import { POINTS } from '../../shared/rules';
+import { finalText, findPlayer, fitName, inRound, plural, verdictText } from '../../lib/room';
 import Avatar from '../../components/party/Avatar';
 import { RoundScores, Standings } from '../../components/party/Results';
 import VoteBoard from '../../components/party/VoteBoard';
@@ -65,8 +66,8 @@ export const Guessing = ({ room, send }: ActionPhaseProps) => {
     <div className="my-auto">
       <Heading title="Which one is the word?">
         {you.role === 'Imposter'
-          ? 'Pick the right one to steal it for 2 points.'
-          : "You know it. Tap it anyway, so nobody can tell who's really guessing."}
+          ? `Steal it for ${POINTS.heist} points, or ${POINTS.heist + POINTS.fastestImposter} if you're the first to tap it. You only get one tap!`
+          : `Be the first to tap it for ${plural(POINTS.fastest, 'extra point')}. You only get one tap!`}
       </Heading>
       <div className="grid grid-cols-2 gap-3">
         {you.wordChoices?.map(word => (
@@ -77,7 +78,9 @@ export const Guessing = ({ room, send }: ActionPhaseProps) => {
             className={cn(
               'h-auto min-h-20 rounded-xl px-2 font-bold whitespace-normal [overflow-wrap:anywhere]',
               word.length > 12 ? 'text-sm' : 'text-lg',
+              you.wordGuess === word && 'disabled:opacity-100',
             )}
+            disabled={you.wordGuess !== null}
             onClick={() => send({ type: 'guessWord', word })}
           >
             {word}

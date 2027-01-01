@@ -217,7 +217,7 @@ const Scene = ({ room, origin }: SceneProps & { origin: string }) => {
     case 'discussion':
       return <Discussion room={room} />;
     case 'guessing':
-      return <Waiting room={room} title="Everyone is guessing the word" hint="Only an imposter scores for it. Who's taking too long?" doneLabel="Picked" />;
+      return <Waiting room={room} title="Everyone is guessing the word" hint="The first to tap it scores extra. Who's taking too long?" doneLabel="Picked" />;
     case 'voting':
       return <Waiting room={room} title="Who's the imposter?" hint="Vote on your phone. Nobody sees who you picked until the vote closes." doneLabel="Voted" />;
     case 'votes':

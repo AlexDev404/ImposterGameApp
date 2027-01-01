@@ -23,6 +23,9 @@ export const POINTS = {
   getaway: 3,
   /** You're an imposter and picked out the secret word. */
   heist: 2,
+  /** You were the first to tap the secret word. An imposter gets more for it. */
+  fastest: 1,
+  fastestImposter: 2,
 } as const;
 
 /** Civilians must outnumber imposters, otherwise the game is over before it starts. */

@@ -71,7 +71,7 @@ export interface ClassicVerdict {
   impostersLeft: number;
 }
 
-export type PointReason = 'sharpEye' | 'loneWolf' | 'decoy' | 'getaway' | 'heist';
+export type PointReason = 'sharpEye' | 'loneWolf' | 'decoy' | 'getaway' | 'heist' | 'fastest';
 
 export interface SoloEntry {
   playerId: string;
