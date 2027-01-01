@@ -104,7 +104,7 @@ const Lobby = ({ room, send, wordFilter }: LobbyProps) => {
                     step={5}
                     onChange={questionSeconds => configure({ questionSeconds })}
                   />
-                  <LevelField label="How hard" levels={config.questionLevels} onChange={questionLevels => configure({ questionLevels })} />
+                  <LevelField label="Question difficulty" levels={config.questionLevels} onChange={questionLevels => configure({ questionLevels })} />
                   <CategoryField names={QUESTION_CATEGORY_NAMES} chosen={config.questionCategories} onChange={questionCategories => configure({ questionCategories })} />
                 </>
               ) : (

@@ -16,11 +16,15 @@ const CategoryField = <T extends string>({ names, chosen, onChange }: CategoryFi
   const id = useId();
   return (
     <div className="space-y-3 text-left">
-      <h2 id={id} className="text-lg font-semibold text-muted-foreground">Categories</h2>
+      <div>
+        <h2 id={id} className="text-lg font-semibold text-muted-foreground">Categories</h2>
+        <p id={`${id}-hint`} className="text-sm text-muted-foreground">Include everything, or just the ones you tap.</p>
+      </div>
       <ToggleGroup
         type="multiple"
         spacing={2}
         aria-labelledby={id}
+        aria-describedby={`${id}-hint`}
         className="w-full flex-wrap"
         value={chosen.length > 0 ? chosen : [EVERYTHING]}
         onValueChange={values => {
