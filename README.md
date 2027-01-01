@@ -130,6 +130,15 @@ npm run build
 npm run serve       # PORT=8080 npm run serve to change the port
 ```
 
+### Deploying to Fly.io
+
+`Dockerfile` and `fly.toml` put the website and the API on one machine. Change `app` and `primary_region` in `fly.toml` to your own, then:
+
+```bash
+fly launch --ha=false --copy-config   # First time; exactly one machine
+fly deploy --ha=false                 # Updates; ends any games in progress
+```
+
 Rooms are kept in memory, so run a single server process. On a static host without the server, only Pass the Phone works.
 
 ## License
