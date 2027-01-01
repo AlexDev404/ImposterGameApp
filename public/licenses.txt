@@ -1,4 +1,4 @@
-The starter words in Imposter are hand-picked from pq-words
+The starter words in Imposter are mostly hand-picked from pq-words
 (https://github.com/Pandaqi/pq-words), used under this license:
 
 MIT License

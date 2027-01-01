@@ -1,6 +1,7 @@
 /*!
  * The words every new word pool starts with. Hand-picked from pq-words
- * (https://github.com/Pandaqi/pq-words), which comes with this license:
+ * (https://github.com/Pandaqi/pq-words), except for the last group. pq-words
+ * comes with this license:
  *
  * MIT License
  *
@@ -115,7 +116,7 @@ const WORDS_BY_TOPIC = {
   `,
   'Sports and games': `
     Badminton, Baseball, Basketball, Bowling, Card, Chess, Coach, Cricket, Cycling, Darts, Dice,
-    Dominoes, Fencing, Football, Frisbee, Golf, Gymnastics, Hide And Seek, High Jump, Hockey, Judo,
+    Dominoes, Fencing, Football, Frisbee, Golf, Gymnastics, Hide and Seek, High Jump, Hockey, Judo,
     Karate, Kayak, Kite, Medal, Minigolf, Olympics, Ping Pong, Podium, Pogo Stick, Polo, Puzzle,
     Rodeo, Rollerblades, Sandcastle, Seesaw, Skateboard, Skiing, Slide, Slot Machine, Snowball
     Fight, Snowboard, Soccer, Softball, Squash, Surfboard, Swing, Tennis, Trampoline, Volleyball,
@@ -137,6 +138,79 @@ const WORDS_BY_TOPIC = {
     Password, Picnic, Prison, Revolution, Ringtone, Satellite, Search Engine, Secret Admirer, Sleep,
     Standing Ovation, Sword, Tea Party, Traffic, Trap, Treasure, Wallpaper, Wedding, Weekend,
     Whistle, Yawn
+  `,
+  'Trickier ideas': `
+    Ancestor, Anxiety, Apathy, Applause, Attention, Autobiography, Backbone, Bankruptcy, Bargain,
+    Bias, Budget, Capitalism, Clue, Comfort Zone, Communication, Community, Competition, Confusion,
+    Conversation, Courage, Credit, Criticism, Culture, Darkness, Deadline, Debt, Decade, Decision,
+    Difficulty, Discount, Disease, Déjà Vu, Echo, Education, Electricity, Emotion, Energy,
+    Entrepreneur, Eureka, Evolution, Fiction, Forever, Fortune, Freedom, Genius, Goal, Government,
+    Gratitude, Gravity, History, Hypothesis, Identity Crisis, Independence, Inflation, Influencer,
+    Insurance, Invitation, Jet Lag, Journey, Knowledge, Leadership, Leisure, Liberty, Lie, Loyalty,
+    Luck, Metaphor, Mythology, Negotiation, Opportunity, Parody, Permission, Philosopher, Pollution,
+    Population, Power, Prayer, Pun, Quarantine, Recipe, Recognition, Reflection, Relationship,
+    Reward, Rhythm, Riddle, Second Thoughts, Shortcut, Skill, Society, Soul, Strategy, Stress,
+    Suggestion, Surrender, Survey, Symmetry, Talent, Technology, Tension, Territory, Time Zone,
+    Trust, Upgrade, Vision, Warning, Wealth, Wish, Zero
+  `,
+  'Trickier things': `
+    Airbag, Algorithm, Archive, Artifact, Avalanche, Badge, Bandwidth, Banister, Binoculars,
+    Blueprint, Boomerang, Bulletproof Vest, Button, Cable, Carnival, Catalog, Certificate, Chain,
+    Clockwork, Cobblestone, Cocoon, Condensation, Contract, Crowbar, Crumb, Crutch, Diploma,
+    Doormat, Drain, Dust Bunny, Eclipse, Emerald, Equator, Experiment, Formula, Frost, Fuse, Geyser,
+    Glitter, Greenhouse, Handwriting, Hangover, Horizon, Humidifier, Insulation, Itinerary, Ladle,
+    Landfill, Lens, License Plate, Logo, Mannequin, Metronome, Moat, Mold, Mortgage, Mouse Trap,
+    Nest, Oasis, Orbit, Outlet, Oxygen, Patchwork Quilt, Pendulum, Periscope, Phantom, Pincushion,
+    Pollen, Portrait, Prism, Pulse, Punching Bag, Quill, Quiver, Radiation, Receipt, Refund, Ribbon,
+    Safety Pin, Scar Tissue, Screen, Shrine, Silhouette, Silver, Spine, Stain, Stilt, Suntan,
+    Supernova, Swarm, Symbol, Telescope, Tentacle, Thermometer, Throne, Tide, Toll Road, Torch,
+    Totem, Trebuchet, Trigger, Tusk, Tweezers, Varnish, Vault, Veil, Vein, Vibration, Vinegar,
+    Virus, Voltage, Wax, Whiplash, Wishbone, X-Ray, Yardstick, Yeast
+  `,
+  'Trickier people': `
+    Accountant, Aristocrat, Bandit, Barbarian, Botanist, Bouncer, Carpenter, Colleague, Consultant,
+    Curator, Economist, Florist, Goalie, Historian, Interior Designer, Intern, Journalist,
+    Leprechaun, Locksmith, Mascot, Nephew, Paleontologist, Palm Reader, Peasant, Pharmacist,
+    Physical Therapist, Psychologist, Publisher, Ringleader, Scoundrel, Smuggler, Speech Therapist,
+    Stockbroker, Stowaway, Stranger, Supervisor, Umpire, Used Car Salesman, Vegetarian, Witness
+  `,
+  'Trickier places and travel': `
+    Alley, Archipelago, Balcony, Bazaar, Blimp, Border, Botanical Gardens, Boutique, Bunker,
+    Cathedral, Checkout, Cockpit, Continent, Courtyard, Crosswalk, Crypt, Dam, Dock, Drawbridge,
+    Fjord, Flea Market, Glacier, Hearse, Hostel, Houseboat, Intersection, Layover, Lodge, Loft,
+    Monastery, Monument, Motel, Nursery, Observatory, Orchard, Pagoda, Patio, Peninsula, Ranch,
+    Reservoir, Roundabout, Shipyard, Silo, Tundra, Underpass, Valley, Watchtower, Wetland, Yacht
+  `,
+  'Trickier animals and food': `
+    Anchovy, Antelope, Armadillo, Brussels Sprouts, Caviar, Chinchilla, Chipmunk, Cougar, Coyote,
+    Eggplant, Electric Eel, Falcon, Ferret, Fruit Cake, Ginger, Great White Shark, Horseradish,
+    Jackal, Komodo Dragon, Leech, Lynx, Margarine, Meerkat, Mint, Mule, Mussel, Opossum, Oyster,
+    Parsley, Pheasant, Prairie Dog, Prune, Puffin, Python, Queen Bee, Radish, Raisin, Reptile,
+    Seasoning, Skunk, Sloth, Stork, Syrup, Tadpole, Tapeworm, Tarantula, Toad, Turmeric, Vitamins,
+    Wasabi, Wolverine, Wombat, Woolly Mammoth, Yak, Yolk, Zucchini
+  `,
+  'Trickier media and play': `
+    Advertisement, Animation, Billiards, Biography, Blackjack, Broadcast, Cartwheel, Checkmate,
+    Cliché, Costume, Dialogue, Genre, Headline, Hopscotch, Horror, Javelin, Journal, Lyrics, Melody,
+    Narrator, Novel, Penalty, Plot, Protagonist, Puppet Show, Raffle, Relay, Roulette, Scuba Diving,
+    Storyboard, Subscriber, Symphony, Teaser, Tempo, Thumbnail, Tournament, Trapeze, Triathlon,
+    Wallflower
+  `,
+  'Trickier landmarks': `
+    Amazon River, Antarctica, Atlantis, Big Ben, Brandenburg Gate, Colosseum, Dead Sea, Easter
+    Island, Eiffel Tower, Golden Gate Bridge, Grand Canyon, Great Barrier Reef, Hollywood, Jupiter,
+    Las Vegas, Loch Ness, Machu Picchu, Mars, Milky Way, Mount Everest, Mount Rushmore, Niagara
+    Falls, North Pole, Northern Lights, Pompeii, Saturn, Statue of Liberty, Stonehenge, Taj Mahal,
+    Vatican City, Venus
+  `,
+  'Our own': `
+    Alibi, Armor, Auctioneer, Barcode, Bermuda Triangle, Campfire, Catacomb, Chandelier, Conveyor
+    Belt, Democracy, Detective, Detour, Documentary, Encore, Fame, Fashion, Fortune Cookie, Fossil,
+    Gossip, Hologram, Hourglass, Hypnotist, Iceberg, Jury, Karaoke, Landlord, Lullaby, Maze,
+    Nostalgia, Origami, Parade, Parasite, Pothole, Promise, Protest, Rehearsal, Reputation, Revenge,
+    Rust, Scapegoat, Secret, Sequel, Silence, Soundtrack, Space Station, Stethoscope, Thermostat,
+    Tightrope, Tradition, Translator, Trophy, Vending Machine, Ventriloquist, Villain, Whirlpool,
+    Wisdom
   `,
 };
 
