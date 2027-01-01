@@ -145,7 +145,7 @@ const App: React.FC = () => {
       case Screen.Room:
         return seat ? <RoomScreen seat={seat} wordPool={wordPool} onExit={goHome} onVibrate={handleVibrate} /> : <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
       case Screen.Display:
-        return <DisplayScreen initialCode={roomCode} onExit={goHome} />;
+        return <DisplayScreen initialCode={roomCode} onExit={() => goHome()} />;
       default:
         return <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
     }
