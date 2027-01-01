@@ -1,4 +1,5 @@
 import LOOPS from '../data/music.json';
+import { setBeat } from './beat';
 import type { Track } from './music';
 
 const FADE_SECONDS = 0.8;
@@ -9,7 +10,7 @@ const LEAD_SECONDS = 0.25;
 export class MusicPlayer {
   private context = new AudioContext();
   private files = new Map<Track, Promise<ArrayBuffer>>();
-  private playing: { track: Track; source: AudioBufferSourceNode; gain: GainNode } | null = null;
+  private playing: { track: Track; source: AudioBufferSourceNode; gain: GainNode; startedAt: number } | null = null;
   private wanted: Track | null = null;
 
   /** Browsers stay silent until someone has clicked or pressed a key on the page. */
@@ -18,7 +19,10 @@ export class MusicPlayer {
   }
 
   onStateChange(listener: () => void): void {
-    this.context.onstatechange = listener;
+    this.context.onstatechange = () => {
+      this.shareBeat();
+      listener();
+    };
   }
 
   unblock(): void {
@@ -45,6 +49,7 @@ export class MusicPlayer {
 
   close(): void {
     this.wanted = null;
+    setBeat(null);
     this.context.onstatechange = null;
     void this.context.close();
   }
@@ -74,7 +79,19 @@ export class MusicPlayer {
     gain.gain.linearRampToValueAtTime(LOOPS[track].volume, currentTime + FADE_SECONDS / 2);
     source.connect(gain).connect(this.context.destination);
     source.start(0, LEAD_SECONDS);
-    this.playing = { track, source, gain };
+    this.playing = { track, source, gain, startedAt: currentTime };
+    this.shareBeat();
+  }
+
+  /** Every loop starts on a beat. */
+  private shareBeat(): void {
+    if (!this.playing || this.isBlocked) return setBeat(null);
+    const { track, startedAt } = this.playing;
+    const heardSeconds = this.context.currentTime - startedAt - (this.context.outputLatency || 0);
+    setBeat({
+      startedAt: performance.now() - heardSeconds * 1000,
+      msPerBeat: (LOOPS[track].seconds / LOOPS[track].beats) * 1000,
+    });
   }
 
   private fadeOut(): void {
@@ -85,5 +102,6 @@ export class MusicPlayer {
     gain.gain.setTargetAtTime(0, currentTime, FADE_SECONDS / 4);
     source.stop(currentTime + FADE_SECONDS * 1.5);
     this.playing = null;
+    setBeat(null);
   }
 }
