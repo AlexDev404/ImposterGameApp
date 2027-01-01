@@ -26,12 +26,13 @@ export const commandSchema = z.discriminatedUnion('type', [
   // Host only
   z.object({
     type: z.literal('configure'),
+    // Only what changed, so that two quick changes can't undo each other.
     config: z.object({
       mode: z.enum(['classic', 'solo']),
       imposterCount: z.number().int().min(1),
       rounds: z.number().int().min(MIN_ROUNDS).max(MAX_ROUNDS),
       voteSeconds: z.number().int().min(MIN_VOTE_SECONDS).max(MAX_VOTE_SECONDS).nullable(),
-    }),
+    }).partial(),
   }),
   z.object({
     type: z.literal('startGame'),

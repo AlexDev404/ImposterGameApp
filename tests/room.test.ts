@@ -360,3 +360,10 @@ test('timed: someone leaving does not stall the clues or the clock', () => {
   vote.room.removePlayer(leaver);
   assert.equal(vote.view().voteMsLeft, null);
 });
+
+test('changing one setting leaves the others alone', () => {
+  const { room } = new Table(3);
+  room.configure({ mode: 'solo' });
+  room.configure({ voteSeconds: 20 });
+  assert.deepEqual(room.state.config, { mode: 'solo', imposterCount: 1, rounds: 3, voteSeconds: 20 });
+});

@@ -30,7 +30,7 @@ const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
   const origin = useJoinOrigin();
   const isHost = you?.isHost ?? false;
   const configure = (changes: Partial<RoomConfig>) =>
-    send({ type: 'configure', config: { ...config, ...changes } });
+    send({ type: 'configure', config: changes });
 
   return (
     <div className="space-y-4">

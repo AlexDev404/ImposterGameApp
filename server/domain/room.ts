@@ -139,8 +139,9 @@ export class Room {
 
   // --- Host controls --------------------------------------------------------
 
-  configure(config: RoomConfig): void {
+  configure(changes: Partial<RoomConfig>): void {
     this.requireLobby();
+    const config = { ...this.s.config, ...changes };
     this.s.config = { ...config, imposterCount: Math.min(config.imposterCount, maxImposters(MAX_PLAYERS)) };
   }
 
