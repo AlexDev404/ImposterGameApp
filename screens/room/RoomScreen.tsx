@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Flag, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Command } from '../../shared/commands';
-import type { Level } from '../../words';
+import type { Level } from '../../shared/levels';
 import { useRoom } from '../../hooks/useRoom';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { sendCommand, type Seat } from '../../lib/api';
@@ -11,7 +11,7 @@ import ConfirmButton from '../../components/ConfirmButton';
 import { Button } from '@/components/ui/button';
 import HostControls from './HostControls';
 import Lobby from './Lobby';
-import { Answer, Discussion, GameOver, Guessing, Question, Reveal, Scores, VerdictPanel, Votes, Voting } from './phases';
+import { Answer, Discussion, GameOver, Guessing, Hint, Question, Reveal, Scores, VerdictPanel, Votes, Voting } from './phases';
 
 interface RoomScreenProps {
   seat: Seat;
@@ -75,6 +75,7 @@ const RoomScreen = ({ seat, words, levels, setLevels, onExit, onVibrate }: RoomS
       case 'reveal': return <Reveal key={room.step} room={room} send={send} />;
       case 'discussion': return <Discussion room={room} />;
       case 'guessing': return <Guessing room={room} send={send} />;
+      case 'hint': return <Hint room={room} send={send} />;
       case 'question': return <Question room={room} send={send} />;
       case 'answer': return <Answer key={room.step} room={room} />;
       case 'voting': return <Voting room={room} send={send} />;

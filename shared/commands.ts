@@ -1,3 +1,4 @@
+import { LEVELS } from './levels.ts';
 import { z } from 'zod';
 import { CODE_LENGTH, MAX_NAME_LENGTH, MAX_QUESTION_SECONDS, MAX_ROUNDS, MAX_VOTE_SECONDS, MAX_WORD_LENGTH, MIN_QUESTION_SECONDS, MIN_ROUNDS,
   MIN_VOTE_SECONDS } from './rules.ts';
@@ -21,6 +22,7 @@ export const commandSchema = z.discriminatedUnion('type', [
   // Any player
   z.object({ type: z.literal('markReady') }),
   z.object({ type: z.literal('guessWord'), word: z.string() }),
+  z.object({ type: z.literal('shareHint'), choice: z.number().int().min(0).max(3), step }),
   z.object({ type: z.literal('answer'), choice: z.number().int().min(0).max(3), step }),
   z.object({ type: z.literal('castVote'), target: z.string() }),
   z.object({ type: z.literal('claimHost') }),
@@ -35,6 +37,7 @@ export const commandSchema = z.discriminatedUnion('type', [
       rounds: z.number().int().min(MIN_ROUNDS).max(MAX_ROUNDS),
       voteSeconds: z.number().int().min(MIN_VOTE_SECONDS).max(MAX_VOTE_SECONDS).nullable(),
       questionSeconds: z.number().int().min(MIN_QUESTION_SECONDS).max(MAX_QUESTION_SECONDS),
+      questionLevels: z.array(z.enum(LEVELS)).min(1).max(LEVELS.length),
     }).partial(),
   }),
   z.object({

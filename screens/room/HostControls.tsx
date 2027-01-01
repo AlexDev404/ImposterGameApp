@@ -71,6 +71,8 @@ const HostControls = ({ room, send, words }: HostControlsProps) => {
     }
     case 'guessing':
       return nextWhenDone('Open the vote', `${plural(total - done, 'player')} still guessing`, "An imposter who hasn't picked a word can't steal it.");
+    case 'hint':
+      return <Button size="xl" disabled>Waiting for hints ({done}/{total})</Button>;
     case 'question':
       return nextWhenDone('Show the answer', `${plural(total - done, 'player')} still to answer`, "Their answer won't count if you close the question now.");
     case 'answer':

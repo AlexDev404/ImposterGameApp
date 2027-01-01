@@ -46,7 +46,7 @@ const RoleCard = ({ you, isQuiz = false, onSeen, className }: RoleCardProps) => 
         {isShown && you.role === 'Civilian' && isQuiz && (
           <>
             <span className="text-4xl font-extrabold text-highlight">You're a civilian</span>
-            <span className="text-muted-foreground">Get the answers right. Trust nobody.</span>
+            <span className="text-muted-foreground">Your hints are mostly right. Trust nobody.</span>
           </>
         )}
         {isShown && you.role === 'Civilian' && !isQuiz && (

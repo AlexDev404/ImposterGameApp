@@ -26,11 +26,13 @@ export const MODES: Record<GameMode, { name: string; summary: string; rules: str
   },
   quiz: {
     name: 'Rigged quiz',
-    summary: "Answer questions as a team. The imposter knows the answers, and wants you to get them wrong.",
+    summary: "Everyone gets a hint, but some are wrong and the imposter makes theirs up. Work out who to believe.",
     rules: [
-      'Talk each question over out loud, then tap your answer before time runs out. Your first tap is final.',
+      "For each question you get a hint: one answer it's not. Tap to share it, and all the hints appear at once.",
+      "Most hints are right, but some are duds, and you can't tell if yours is. The imposter knows the answer and can rule out anything.",
+      'Argue about who to believe, then tap your answer before time runs out. Your first tap is final.',
       'The right answer needs more taps than any other. If it gets them, civilians score a point. If not, the imposters do.',
-      'Only the imposter sees the right answer beforehand. You see who picked what after every question, so watch who keeps steering you wrong.',
+      'Then you see who picked what and whose hint was wrong. Once is bad luck. Three times is suspicious.',
       `At the end, vote on who rigged it. Catching an imposter is worth ${QUIZ_VOTE_POINTS} points to the civilians, missing is worth ${QUIZ_VOTE_POINTS} to the imposters.`,
     ],
   },

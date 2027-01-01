@@ -7,6 +7,7 @@ const isDone = (player: Player, phase: Phase): boolean => {
   switch (phase) {
     case 'reveal': return player.ready;
     case 'guessing': return player.wordGuess !== null;
+    case 'hint': return player.hintShared;
     case 'question': return player.choice !== null;
     case 'voting': return player.vote !== null;
     default: return false;
@@ -61,6 +62,10 @@ export const projectRoom = (state: Readonly<RoomState>, viewerId: string | null,
       question: state.question.text,
       choices: state.question.choices,
       results: state.results,
+      hints: phase === 'question' || phase === 'answer'
+        ? state.players.flatMap(p => (p.hint !== null && turnOrder.includes(p.id) ? { playerId: p.id, choice: p.hint } : []))
+        : null,
+      badHints: state.players.filter(p => turnOrder.includes(p.id)).map(p => ({ playerId: p.id, count: p.badHints })),
       score: quizScore(state),
       answer: phase === 'answer' ? state.question.answer : null,
       picks: phase === 'answer'
@@ -76,8 +81,9 @@ export const projectRoom = (state: Readonly<RoomState>, viewerId: string | null,
           vote: viewer.vote,
           wordChoices: phase === 'guessing' ? state.wordChoices : null,
           wordGuess: viewer.wordGuess,
+          hint: viewer.hint,
           choice: viewer.choice,
-          tipOff: phase === 'question' && viewer.role === 'Imposter' && state.question
+          tipOff: (phase === 'hint' || phase === 'question') && viewer.role === 'Imposter' && state.question
             ? state.question.choices[state.question.answer]
             : null,
         }

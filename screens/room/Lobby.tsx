@@ -5,7 +5,7 @@ import {
   DEFAULT_VOTE_SECONDS, MAX_PLAYERS, MAX_QUESTIONS, MAX_QUESTION_SECONDS, MAX_ROUNDS, MAX_VOTE_SECONDS,
   MIN_QUESTIONS, MIN_QUESTION_SECONDS, MIN_ROUNDS, MIN_VOTE_SECONDS, maxImposters,
 } from '../../shared/rules';
-import type { Level } from '../../words';
+import type { Level } from '../../shared/levels';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
 import { MODES, plural } from '../../lib/room';
 import Avatar from '../../components/party/Avatar';
@@ -89,7 +89,7 @@ const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
               {config.mode === 'quiz' ? (
                 <>
                   <SliderField
-                    label="Questions"
+                    label="Number of questions"
                     value={config.rounds}
                     min={MIN_QUESTIONS}
                     max={MAX_QUESTIONS}
@@ -104,6 +104,7 @@ const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
                     step={5}
                     onChange={questionSeconds => configure({ questionSeconds })}
                   />
+                  <LevelField label="How hard" levels={config.questionLevels} onChange={questionLevels => configure({ questionLevels })} />
                 </>
               ) : (
                 <>

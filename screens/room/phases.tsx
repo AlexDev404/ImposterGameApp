@@ -7,7 +7,7 @@ import { POINTS } from '../../shared/rules';
 import { finalText, findPlayer, fitName, inRound, plural, verdictText } from '../../lib/room';
 import Avatar from '../../components/party/Avatar';
 import Countdown from '../../components/party/Countdown';
-import { AnswerTiles, QuizScore } from '../../components/party/Quiz';
+import { AnswerTiles, BadHints, QuizScore } from '../../components/party/Quiz';
 import { RoundScores, Standings } from '../../components/party/Results';
 import VoteBoard from '../../components/party/VoteBoard';
 import { Button } from '@/components/ui/button';
@@ -21,10 +21,11 @@ interface ActionPhaseProps extends PhaseProps {
   send: (command: Command) => void;
 }
 
-const Heading = ({ title, children }: { title: string; children?: ReactNode }) => (
-  <div className="mb-4 text-center">
-    <h1 className="text-3xl font-bold text-balance [overflow-wrap:anywhere]">{title}</h1>
-    {children && <p className="mt-1 text-lg text-balance text-muted-foreground">{children}</p>}
+/** `isCompact` leaves room for the answers below on a small phone. */
+const Heading = ({ title, isCompact, children }: { title: string; isCompact?: boolean; children?: ReactNode }) => (
+  <div className={cn('text-center', isCompact ? 'mb-3' : 'mb-4')}>
+    <h1 className={cn('font-bold text-balance [overflow-wrap:anywhere]', isCompact ? 'text-2xl leading-tight' : 'text-3xl')}>{title}</h1>
+    {children && <p className={cn('mt-1 text-balance text-muted-foreground', isCompact ? 'text-base leading-snug' : 'text-lg')}>{children}</p>}
   </div>
 );
 
@@ -63,13 +64,29 @@ export const Discussion = ({ room }: PhaseProps) => {
   );
 };
 
+export const Hint = ({ room, send }: ActionPhaseProps) => {
+  const you = room.you!;
+  const isShared = room.players.some(p => p.id === you.id && p.done);
+  const hint = you.hint === null ? null : room.quiz!.choices[you.hint];
+  const instruction = isShared ? 'Waiting for the other hints.'
+    : you.tipOff ? `It's ${you.tipOff}. Tap an answer to rule out: a lie, or the truth to blend in.`
+      : `Your hint: it's not ${hint}. Probably. Tap it to tell everyone.`;
+  return (
+    <div className="my-auto">
+      <Countdown room={room} className="text-4xl leading-none" />
+      <Heading title={room.quiz!.question} isCompact>{instruction}</Heading>
+      <AnswerTiles room={room} onPick={choice => send({ type: 'shareHint', choice, step: room.step })} />
+    </div>
+  );
+};
+
 export const Question = ({ room, send }: ActionPhaseProps) => {
   const you = room.you!;
   return (
     <div className="my-auto">
-      <Countdown room={room} className="text-5xl" />
-      <Heading title={room.quiz!.question}>
-        {you.choice !== null ? 'Locked in.' : you.tipOff ? `It's ${you.tipOff}. Talk them out of it.` : 'Talk it over, then tap your answer.'}
+      <Countdown room={room} className="text-4xl leading-none" />
+      <Heading title={room.quiz!.question} isCompact>
+        {you.choice !== null ? 'Locked in.' : you.tipOff ? `It's ${you.tipOff}. Talk them out of it.` : 'Some hints are wrong, and one is a lie. Tap your answer.'}
       </Heading>
       <AnswerTiles room={room} onPick={choice => send({ type: 'answer', choice, step: room.step })} />
     </div>
@@ -81,6 +98,7 @@ export const Answer = ({ room }: PhaseProps) => {
   return (
     <div className="my-auto space-y-4">
       <Heading title={quiz.results.at(-1) ? 'You got it right' : 'You got it wrong'}>{quiz.question}</Heading>
+      <BadHints room={room} />
       <AnswerTiles room={room} className="grid-cols-1 gap-2" />
       <QuizScore room={room} />
     </div>
@@ -132,6 +150,7 @@ export const Voting = ({ room, send }: ActionPhaseProps) => {
           ? 'You can change your mind until the host closes the vote.'
           : "Vote before time runs out, or the imposter wins."}
       </Heading>
+      <BadHints room={room} className="mb-4" />
       <div className="grid grid-cols-2 gap-2">
         {options.map(player => {
           const isPicked = you.vote === player.id;
@@ -140,10 +159,10 @@ export const Voting = ({ room, send }: ActionPhaseProps) => {
               key={player.id}
               variant={isPicked ? 'default' : 'secondary'}
               aria-pressed={isPicked}
-              className="relative h-16 justify-start rounded-xl px-3 font-bold"
+              className="relative h-16 justify-start rounded-xl px-2 font-bold"
               onClick={() => send({ type: 'castVote', target: player.id })}
             >
-              <Avatar player={player} className="size-9" />
+              <Avatar player={player} className="size-8" />
               <span className={cn('min-w-0 text-left leading-tight whitespace-normal [overflow-wrap:anywhere]', fitName(player.name, 'text-base', 'text-base', 'text-sm tracking-tight'))}>{player.name}</span>
               {isPicked && <Check className="absolute top-1 right-1" />}
             </Button>

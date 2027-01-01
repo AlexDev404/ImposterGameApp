@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { maxImposters, pickImposters } from '../shared/rules';
+import { LEVELS } from '../shared/levels';
 import { QUESTIONS } from '../server/domain/questions';
 import { GameError } from '../server/domain/room';
 import { Table, WORDS, seeded } from './helpers';
@@ -366,11 +367,12 @@ test('changing one setting leaves the others alone', () => {
   const { room } = new Table(3);
   room.configure({ mode: 'solo' });
   room.configure({ voteSeconds: 20 });
-  assert.deepEqual(room.state.config, { mode: 'solo', imposterCount: 1, rounds: 3, voteSeconds: 20, questionSeconds: 30 });
+  assert.deepEqual(room.state.config, { mode: 'solo', imposterCount: 1, rounds: 3, voteSeconds: 20, questionSeconds: 30, questionLevels: ['medium', 'hard'] });
 });
 
 /** Everyone answers; `right` of the civilians correctly. The imposter always picks wrong. */
 const answerAll = (table: Table, right: number) => {
+  if (table.phase === 'hint') table.next();
   const { answer } = table.room.state.question!;
   const { step } = table.room.state;
   const wrong = (answer + 1) % 4;
@@ -411,7 +413,7 @@ test('quiz: ties and silence go to the imposters, and first answers are final', 
   table.room.expireClock();
   assert.equal(table.phase, 'answer');
   assert.deepEqual(table.view().quiz!.results, [false]);
-  table.next();
+  table.advanceTo('question');
   table.room.answer(a, 0, step);
   assert.equal(table.view(a).you!.choice, null, 'a late answer does not count for the next question');
   table.time = 60_000;
@@ -436,6 +438,67 @@ test('quiz: only the imposter is tipped off, and the number of questions stays o
   }
 });
 
-test('quiz: every question has four different answers', () => {
-  for (const { text, answers } of QUESTIONS) assert.equal(new Set(answers).size, 4, text);
+test('quiz: hints appear together, and imposters make up their own', () => {
+  const table = started(5, { mode: 'quiz' });
+  table.advanceTo('hint');
+  const { question, step } = table.room.state;
+  const [imposter] = table.imposters;
+  const [civilian] = table.civilians;
+  assert.equal(table.view(imposter).you!.hint, null);
+  const dealt = table.view(civilian).you!.hint!;
+  table.room.shareHint(civilian, (dealt + 1) % 4, step);
+  assert.equal(table.view(civilian).you!.hint, dealt, 'a civilian can only share the hint they were dealt');
+  table.room.shareHint(imposter, question!.answer, step);
+  assert.equal(table.view().quiz!.hints, null, 'nothing shows before everyone is in');
+  for (const id of table.civilians) table.room.shareHint(id, 0, step);
+  assert.equal(table.phase, 'question');
+  const hints = table.view().quiz!.hints!;
+  assert.equal(hints.length, 5);
+  assert.equal(hints.find(h => h.playerId === imposter)!.choice, question!.answer);
+
+  answerAll(table, 5);
+  assert.equal(table.view().quiz!.badHints.find(h => h.playerId === imposter)!.count, 1);
+});
+
+test('quiz: a silent player gets a hint on the table too, and it is not a giveaway', () => {
+  const table = started(4, { mode: 'quiz' });
+  table.advanceTo('hint');
+  table.time = 20_000;
+  table.room.expireClock();
+  assert.equal(table.phase, 'question');
+  const hint = table.view().quiz!.hints!.find(h => h.playerId === table.imposters[0]);
+  assert.notEqual(hint!.choice, table.room.state.question!.answer);
+});
+
+test('quiz: a few honest hints are wrong, but never most of them', () => {
+  const seen = new Set<number>();
+  for (let seed = 1; seed < 60; seed++) {
+    const table = started(9, { mode: 'quiz' }, seed);
+    table.advanceTo('hint');
+    const { players, question } = table.room.state;
+    seen.add(players.filter(p => p.role === 'Civilian' && p.hint === question!.answer).length);
+  }
+  assert.deepEqual([...seen].sort(), [0, 1, 2]);
+});
+
+test('quiz: only asks questions of the chosen levels', () => {
+  const table = started(4, { mode: 'quiz', rounds: 9, questionLevels: ['easy'] });
+  for (let i = 0; i < 9; i++) {
+    table.advanceTo('question');
+    const asked = QUESTIONS.find(q => q.question === table.room.state.question!.text);
+    assert.equal(asked?.level, 'easy');
+    table.next();
+  }
+});
+
+test('quiz: every question is complete, unique and fits on the screen', () => {
+  const seen = new Set<string>();
+  for (const { question, answer, wrong, level } of QUESTIONS) {
+    assert.equal(new Set([answer, ...wrong].map(a => a.toLowerCase())).size, 4, question);
+    assert.equal(wrong.length, 3, question);
+    assert.ok(LEVELS.includes(level), question);
+    assert.ok(question.length <= 90 && [answer, ...wrong].every(a => a && a.length <= 30), question);
+    assert.ok(!seen.has(question.toLowerCase()), `twice: ${question}`);
+    seen.add(question.toLowerCase());
+  }
 });

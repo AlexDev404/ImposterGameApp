@@ -16,6 +16,17 @@ export const MAX_QUESTIONS = 9;
 export const MIN_QUESTION_SECONDS = 10;
 export const MAX_QUESTION_SECONDS = 90;
 export const QUIZ_VOTE_POINTS = 2;
+/** How long everyone has to put their hint on the table. */
+export const HINT_SECONDS = 20;
+
+/**
+ * Quiz mode: how many of the honest hints are wrong this time. Without any,
+ * ruling out the right answer would give the imposter away at once.
+ */
+export const pickDudCount = (civilians: number, random: () => number = Math.random): number => {
+  if (civilians < 4) return random() < 0.25 ? 1 : 0;
+  return Math.floor(random() * (Math.round(civilians / 4) + 1));
+};
 
 /** Solo mode: how many words are on offer when guessing, and the fewest that make it a real guess. */
 export const WORD_CHOICES = 6;

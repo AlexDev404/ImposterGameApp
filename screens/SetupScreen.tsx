@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Screen } from '../types';
-import type { Level } from '../words';
+import type { Level } from '../shared/levels';
 import LevelField from '../components/LevelField';
 import ScreenHeader from '../components/ScreenHeader';
 import SliderField from '../components/SliderField';

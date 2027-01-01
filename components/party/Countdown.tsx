@@ -4,7 +4,7 @@ import type { RoomView } from '../../shared/protocol';
 
 const HURRY_SECONDS = 10;
 
-/** Seconds left to vote. The server decides when time is up; this only shows it. */
+/** Seconds left. The server decides when time is up; this only shows it. */
 const Countdown = ({ room, className }: { room: RoomView; className?: string }) => {
   const [now, setNow] = useState(Date.now);
   // Every update says how much is left, so clocks that are off don't matter.
@@ -22,7 +22,7 @@ const Countdown = ({ room, className }: { room: RoomView; className?: string }) 
   return (
     <p
       role="timer"
-      aria-label={`${seconds} seconds left to vote`}
+      aria-label={`${seconds} seconds left`}
       className={cn('text-center font-extrabold tabular-nums', seconds <= HURRY_SECONDS ? 'text-imposter' : 'text-highlight', className)}
     >
       {seconds}

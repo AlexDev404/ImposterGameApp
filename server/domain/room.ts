@@ -3,8 +3,8 @@ import type {
   VoteTarget,
 } from '../../shared/protocol.ts';
 import {
-  MAX_PLAYERS, MAX_QUESTIONS, MIN_PLAYERS, MIN_QUESTIONS, MIN_WORDS_SOLO, POINTS, QUIZ_VOTE_POINTS, WORD_CHOICES,
-  maxImposters, pickImposters, shuffle,
+  HINT_SECONDS, MAX_PLAYERS, MAX_QUESTIONS, MIN_PLAYERS, MIN_QUESTIONS, MIN_WORDS_SOLO, POINTS, QUIZ_VOTE_POINTS, WORD_CHOICES,
+  maxImposters, pickDudCount, pickImposters, shuffle,
 } from '../../shared/rules.ts';
 import { QUESTIONS, type Question } from './questions.ts';
 
@@ -25,6 +25,10 @@ export interface Player {
   ready: boolean;
   vote: VoteTarget;
   wordGuess: string | null;
+  /** Quiz mode: the answer their hint rules out, and whether they've put it on the table. */
+  hint: number | null;
+  hintShared: boolean;
+  badHints: number;
   choice: number | null;
   score: number;
   timesImposter: number;
@@ -87,7 +91,7 @@ export class Room {
       players: [],
       phase: 'lobby',
       step: 0,
-      config: { mode: 'classic', imposterCount: 1, rounds: 5, voteSeconds: null, questionSeconds: 30 },
+      config: { mode: 'classic', imposterCount: 1, rounds: 5, voteSeconds: null, questionSeconds: 30, questionLevels: ['medium', 'hard'] },
       round: 0,
       word: '',
       wordChoices: [],
@@ -122,7 +126,7 @@ export class Room {
     this.s.players.push({
       id, name, color,
       connected: false, playing: false, alive: false, gone: false,
-      role: null, ready: false, vote: null, wordGuess: null, choice: null,
+      role: null, ready: false, vote: null, wordGuess: null, hint: null, hintShared: false, badHints: 0, choice: null,
       score: 0, timesImposter: 0,
     });
     if (!this.s.hostId) this.s.hostId = id;
@@ -197,6 +201,8 @@ export class Room {
         return;
       case 'reveal':
         return quiz ? this.ask() : this.startClues();
+      case 'hint':
+        return this.closeHints();
       case 'question':
         return this.closeQuestion();
       case 'answer':
@@ -254,6 +260,7 @@ export class Room {
   expireClock(): void {
     const { phase, deadline } = this.s;
     if (deadline === null || this.now() < deadline) return;
+    if (phase === 'hint') return this.closeHints();
     if (phase === 'question') return this.closeQuestion();
     if (this.active().every(p => p.vote !== null || p.role === 'Imposter')) return this.enter('votes');
     if (this.s.config.mode === 'solo') this.settle(true);
@@ -279,6 +286,15 @@ export class Room {
     if (player.wordGuess !== null) return;
     player.wordGuess = word;
     if (word === this.s.word) this.s.fastestId ??= id;
+  }
+
+  /** Civilians put their own hint on the table, whatever they tap. Imposters choose what to claim. */
+  shareHint(id: string, choice: number, step: number): void {
+    const player = this.activePlayer(id);
+    if (!player || this.s.phase !== 'hint' || step !== this.s.step || player.hintShared) return;
+    if (player.role === 'Imposter') player.hint = choice;
+    player.hintShared = true;
+    this.closeHintsIfAllShared();
   }
 
   /** The first answer is final. Ignored if it was meant for an earlier question. */
@@ -332,7 +348,8 @@ export class Room {
 
   private enter(phase: Phase): void {
     const { mode, voteSeconds, questionSeconds } = this.s.config;
-    const seconds = phase === 'question' ? questionSeconds
+    const seconds = phase === 'hint' ? HINT_SECONDS
+      : phase === 'question' ? questionSeconds
       : phase === 'voting' && mode !== 'quiz' ? voteSeconds
       : null;
     this.s.phase = phase;
@@ -345,16 +362,41 @@ export class Room {
   }
 
   private ask(): void {
-    let fresh = QUESTIONS.filter(q => !this.usedQuestions.has(q));
+    const pool = QUESTIONS.filter(q => this.s.config.questionLevels.includes(q.level));
+    let fresh = pool.filter(q => !this.usedQuestions.has(q));
     if (fresh.length === 0) {
-      this.usedQuestions.clear();
-      fresh = [...QUESTIONS];
+      for (const question of pool) this.usedQuestions.delete(question);
+      fresh = pool;
     }
     const question = fresh[Math.floor(this.random() * fresh.length)];
     this.usedQuestions.add(question);
-    const choices = shuffle(question.answers, this.random);
-    this.s.question = { text: question.text, choices, answer: choices.indexOf(question.answers[0]) };
-    for (const player of this.s.players) player.choice = null;
+    const choices = shuffle([question.answer, ...question.wrong], this.random);
+    this.s.question = { text: question.question, choices, answer: choices.indexOf(question.answer) };
+    for (const player of this.s.players) Object.assign(player, { choice: null, hint: null, hintShared: false });
+    this.dealHints();
+    this.enter('hint');
+  }
+
+  /** Every civilian gets one answer to rule out. Most hints are right, and they don't know if theirs is. */
+  private dealHints(): void {
+    const { answer } = this.s.question!;
+    const civilians = shuffle(this.active().filter(p => p.role === 'Civilian'), this.random);
+    const duds = pickDudCount(civilians.length, this.random);
+    const wrong = this.wrongChoices();
+    civilians.forEach((player, i) => { player.hint = i < duds ? answer : wrong[i % wrong.length]; });
+  }
+
+  private wrongChoices(): number[] {
+    return shuffle([0, 1, 2, 3].filter(choice => choice !== this.s.question!.answer), this.random);
+  }
+
+  private closeHintsIfAllShared(): void {
+    if (this.active().every(p => p.hintShared)) this.closeHints();
+  }
+
+  /** Hints that weren't shared in time go on the table anyway: staying silent would say too much. */
+  private closeHints(): void {
+    for (const player of this.active()) player.hint ??= this.wrongChoices()[0];
     this.enter('question');
   }
 
@@ -367,6 +409,7 @@ export class Room {
     const tally = [0, 0, 0, 0];
     for (const { choice } of this.active()) if (choice !== null) tally[choice]++;
     const right = this.s.question!.answer;
+    for (const player of this.active()) if (player.hint === right) player.badHints++;
     this.s.results.push(tally.every((count, choice) => choice === right || count < tally[right]));
     this.enter('answer');
   }
@@ -395,7 +438,7 @@ export class Room {
     );
     s.players.forEach((player, index) => {
       const isImposter = imposters.includes(index);
-      Object.assign(player, { playing: true, alive: true, ready: false, vote: null, wordGuess: null, choice: null });
+      Object.assign(player, { playing: true, alive: true, ready: false, vote: null, wordGuess: null, hint: null, hintShared: false, badHints: 0, choice: null });
       player.role = isImposter ? 'Imposter' : 'Civilian';
       if (isImposter) player.timesImposter++;
     });
@@ -505,7 +548,7 @@ export class Room {
   private withdraw(player: Player): void {
     const { s } = this;
     // Once the votes are on show the round is settled; `advance` deals with what follows.
-    const inPlay: Phase[] = ['reveal', 'discussion', 'guessing', 'question', 'answer', 'voting'];
+    const inPlay: Phase[] = ['reveal', 'discussion', 'guessing', 'hint', 'question', 'answer', 'voting'];
     if (!player.playing || !inPlay.includes(s.phase)) return;
 
     const wasSpeaking = s.speakerIndex !== null;
@@ -520,6 +563,7 @@ export class Room {
     }
     if (this.finishIfDecided()) return;
     if (s.phase === 'voting') this.stopClockIfAllVoted();
+    if (s.phase === 'hint') this.closeHintsIfAllShared();
     if (s.phase === 'question') this.closeQuestionIfAllAnswered();
     // The last one to give a clue walked out, and there's no talking it out.
     if (s.phase === 'discussion' && wasSpeaking && s.speakerIndex === null && s.config.voteSeconds !== null) this.endClues();
@@ -561,7 +605,7 @@ export class Room {
     const { s } = this;
     s.players = this.present();
     for (const player of s.players) {
-      Object.assign(player, { playing: false, alive: false, role: null, vote: null, wordGuess: null, choice: null, score: 0 });
+      Object.assign(player, { playing: false, alive: false, role: null, vote: null, wordGuess: null, hint: null, hintShared: false, badHints: 0, choice: null, score: 0 });
     }
     s.turnOrder = [];
     s.verdict = null;

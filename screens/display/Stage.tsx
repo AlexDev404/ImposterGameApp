@@ -10,7 +10,7 @@ import Confetti from '../../components/Confetti';
 import Avatar from '../../components/party/Avatar';
 import Countdown from '../../components/party/Countdown';
 import PlayerChip from '../../components/party/PlayerChip';
-import { AnswerTiles, QuizScore } from '../../components/party/Quiz';
+import { AnswerTiles, BadHints, QuizScore } from '../../components/party/Quiz';
 import QrCode from '../../components/party/QrCode';
 import { RoundScores, Standings } from '../../components/party/Results';
 import VoteBoard from '../../components/party/VoteBoard';
@@ -21,9 +21,9 @@ interface SceneProps {
   room: RoomView;
 }
 
-const Title = ({ title, children }: { title: string; children?: ReactNode }) => (
+const Title = ({ title, className, children }: { title: string; className?: string; children?: ReactNode }) => (
   <div className="text-center">
-    <h1 className="text-5xl font-extrabold tracking-tight text-balance">{title}</h1>
+    <h1 className={cn('text-5xl font-extrabold tracking-tight text-balance', className)}>{title}</h1>
     {children && <p className="mt-2 text-xl text-balance text-muted-foreground">{children}</p>}
   </div>
 );
@@ -86,6 +86,7 @@ const Waiting = ({ room, title, hint, doneLabel }: SceneProps & { title: string;
           </li>
         ))}
       </ul>
+      <BadHints room={room} className="text-xl" />
       <div className="w-[34rem]">
         <Progress value={(done / Math.max(1, total)) * 100} className="h-3 bg-muted [&>*]:bg-highlight" />
         <p className="mt-3 text-center text-2xl font-bold tabular-nums">{done} of {total}</p>
@@ -134,12 +135,20 @@ const Discussion = ({ room }: SceneProps) => {
   );
 };
 
+/** Long questions and big parties need the space for the names. */
+const questionSize = ({ players, quiz }: RoomView) => {
+  const { length } = quiz!.question;
+  if (players.length > 6) return length > 60 ? 'text-2xl' : 'text-3xl';
+  return length > 40 ? 'text-4xl' : 'text-5xl';
+};
+
 const Question = ({ room }: SceneProps) => {
   const { players, done, total } = progress(room);
+  const isHinting = room.phase === 'hint';
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4">
-      <Countdown room={room} className="text-6xl leading-none" />
-      <Title title={room.quiz!.question}>Talk it over, then answer on your phone. One of you knows, and is lying.</Title>
+    <div className="flex h-full flex-col items-center justify-center gap-3">
+      <Countdown room={room} className="text-5xl leading-none" />
+      <Title title={room.quiz!.question} className={questionSize(room)}>{isHinting ? 'Everyone has a hint on their phone. Put yours on the table.' : 'Who do you believe? Some hints are wrong, and the imposter made theirs up.'}</Title>
       <AnswerTiles room={room} className="text-2xl" />
       <div className="flex flex-wrap items-center justify-center gap-2">
         {players.map(player => <PlayerChip key={player.id} player={player} className={cn('transition-opacity', !player.done && 'opacity-35')} />)}
@@ -153,14 +162,17 @@ const Answer = ({ room }: SceneProps) => {
   const quiz = room.quiz!;
   const silent = (quiz.picks ?? []).filter(p => p.choice === null).flatMap(p => findPlayer(room, p.playerId) ?? []);
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-4">
+    <div className="flex h-full flex-col items-center justify-center gap-3">
       <p className={cn('rounded-full px-6 py-1.5 text-2xl font-extrabold', quiz.results.at(-1) ? 'bg-highlight text-background' : 'bg-destructive text-white')}>
         {quiz.results.at(-1) ? 'Point to the civilians' : 'Point to the imposters'}
       </p>
-      <h1 className={cn('text-center font-extrabold tracking-tight text-balance', room.players.length > 6 ? 'text-3xl' : 'text-5xl')}>{quiz.question}</h1>
+      <h1 className={cn('text-center font-extrabold tracking-tight text-balance', questionSize(room))}>{quiz.question}</h1>
       <AnswerTiles room={room} className="text-2xl" />
       {silent.length > 0 && <p className="text-lg text-muted-foreground">No answer from {silent.map(p => p.name).join(', ')}</p>}
-      <QuizScore room={room} className="text-2xl" />
+      <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-2">
+        <QuizScore room={room} className="text-2xl" />
+        <BadHints room={room} className="text-xl" />
+      </div>
     </div>
   );
 };
@@ -258,6 +270,7 @@ const Scene = ({ room, origin }: SceneProps & { origin: string }) => {
       return <Discussion room={room} />;
     case 'guessing':
       return <Waiting room={room} title="Everyone is guessing the word" hint="The first to tap it scores extra. Who's taking too long?" doneLabel="Picked" />;
+    case 'hint':
     case 'question':
       return <Question key={room.step} room={room} />;
     case 'answer':

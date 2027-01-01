@@ -19,6 +19,7 @@ const handlers: {
 } = {
   markReady: (room, playerId) => room.markReady(playerId),
   guessWord: (room, playerId, { word }) => room.guessWord(playerId, word),
+  shareHint: (room, playerId, { choice, step }) => room.shareHint(playerId, choice, step),
   answer: (room, playerId, { choice, step }) => room.answer(playerId, choice, step),
   castVote: (room, playerId, { target }) => room.castVote(playerId, target),
   claimHost: (room, playerId) => room.claimHost(playerId),

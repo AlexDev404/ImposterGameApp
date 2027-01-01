@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { commandSchema } from '../shared/commands.ts';
-import { LEVELS, STARTER_WORDS, levelOf, wordsAtLevels } from '../words.ts';
+import { LEVELS } from '../shared/levels.ts';
+import { STARTER_WORDS, levelOf, wordsAtLevels } from '../words.ts';
 
 test('the starter words are unique and a room accepts them all', () => {
   assert.ok(STARTER_WORDS.length > 1300);

@@ -1,3 +1,5 @@
+import type { Level } from './levels.ts';
+
 /**
  * The read model of a party room: what the server sends to the browsers
  * connected to it (players' phones and the optional TV display).
@@ -19,7 +21,7 @@ export type GameMode = 'classic' | 'solo' | 'quiz';
  *            → discussion (next round) or gameover
  *   solo:    lobby → reveal → discussion → guessing → voting → votes → verdict
  *            → scores → reveal (next word) or gameover
- *   quiz:    lobby → reveal → question → answer (repeated) → voting → votes
+ *   quiz:    lobby → reveal → hint → question → answer (repeated) → voting → votes
  *            → verdict → gameover
  */
 export type Phase =
@@ -27,6 +29,7 @@ export type Phase =
   | 'reveal'
   | 'discussion'
   | 'guessing'
+  | 'hint'
   | 'question'
   | 'answer'
   | 'voting'
@@ -49,6 +52,8 @@ export interface RoomConfig {
   voteSeconds: number | null;
   /** Quiz mode: time to answer each question. */
   questionSeconds: number;
+  /** Quiz mode: how hard the questions are. */
+  questionLevels: Level[];
 }
 
 export interface PlayerView {
@@ -119,6 +124,10 @@ export interface QuizView {
   choices: string[];
   /** How each question so far went: true if most of the table got it right. */
   results: boolean[];
+  /** The answer each player ruled out. Null until everyone has. */
+  hints: { playerId: string; choice: number }[] | null;
+  /** How many times each player ruled out the right answer, counting finished questions. */
+  badHints: { playerId: string; count: number }[];
   /** Points so far. The vote counts once there is a verdict. */
   score: { civilians: number; imposters: number };
   /** Index of the right choice, and what everyone picked. Only once the question is over. */
@@ -140,6 +149,8 @@ export interface PrivateView {
    */
   wordChoices: string[] | null;
   wordGuess: string | null;
+  /** Quiz mode: the answer their hint rules out. Imposters make up their own. */
+  hint: number | null;
   /** Quiz mode: the choice they locked in. */
   choice: number | null;
   /** Quiz mode: the right answer, which only imposters get to see beforehand. */
