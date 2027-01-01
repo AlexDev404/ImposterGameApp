@@ -1,6 +1,7 @@
 # Rooms live in the server's memory, so this app must run on exactly one machine
-# that never stops by itself. Create it with: fly launch --ha=false
-app = "imposter-party"
+# (fly deploy --ha=false). It is suspended while nobody is connected and wakes on
+# the next visit. Suspending, unlike stopping, keeps the memory and so the rooms.
+app = "imposterparty"
 primary_region = "iad"
 
 [build]
@@ -11,9 +12,9 @@ primary_region = "iad"
 [http_service]
   internal_port = 3000
   force_https = true
-  auto_stop_machines = "off"
+  auto_stop_machines = "suspend"
   auto_start_machines = true
-  min_machines_running = 1
+  min_machines_running = 0
 
   [http_service.concurrency]
     type = "connections"
@@ -29,4 +30,4 @@ primary_region = "iad"
 
 [[vm]]
   size = "shared-cpu-1x"
-  memory = "512mb"
+  memory = "256mb"

@@ -132,12 +132,14 @@ npm run serve       # PORT=8080 npm run serve to change the port
 
 ### Deploying to Fly.io
 
-`Dockerfile` and `fly.toml` put the website and the API on one machine. Change `app` and `primary_region` in `fly.toml` to your own, then:
+`Dockerfile` and `fly.toml` put the website and the API on one machine. To host your own copy, change `app` and `primary_region` in `fly.toml`, then:
 
 ```bash
-fly launch --ha=false --copy-config   # First time; exactly one machine
-fly deploy --ha=false                 # Updates; ends any games in progress
+fly apps create <your-app-name>   # First time only
+fly deploy --ha=false             # Exactly one machine; ends any games in progress
 ```
+
+The machine is suspended while nobody is connected and wakes up on the next visit, with its rooms intact.
 
 Rooms are kept in memory, so run a single server process. On a static host without the server, only Pass the Phone works.
 
