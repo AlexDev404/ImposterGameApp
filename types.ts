@@ -10,16 +10,19 @@ export enum Screen {
   Display,
 }
 
-/** Saved on people's devices by number, so never reuse or renumber these. */
+/**
+ * Saved on people's devices by number, so never reuse or renumber these.
+ * 1 was Classic, the old default; people who have it saved now get System.
+ */
 export enum Theme {
   Terminal = 0,
-  Dark = 1,
   Forest = 2,
   Light = 3,
   System = 4,
   Midnight = 5,
   Bubblegum = 6,
   Sunset = 7,
+  Dark = 8,
 }
 
 export interface Settings {

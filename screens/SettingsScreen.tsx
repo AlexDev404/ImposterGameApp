@@ -54,7 +54,7 @@ const SettingsScreen = ({ settings, setSettings, onNavigate, onVibrate, onClearW
               spacing={1}
               aria-label="Theme"
               className="grid w-full grid-cols-4"
-              value={String(settings.theme)}
+              value={String(settings.theme in themes ? settings.theme : Theme.System)}
               onValueChange={value => value && change({ theme: Number(value) as Theme })}
             >
               <ThemeOption theme={Theme.System} name="System">
