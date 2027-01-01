@@ -91,7 +91,7 @@ export class Room {
       players: [],
       phase: 'lobby',
       step: 0,
-      config: { mode: 'classic', imposterCount: 1, rounds: 5, voteSeconds: null, questionSeconds: 30, questionLevels: ['medium', 'hard'] },
+      config: { mode: 'classic', imposterCount: 1, rounds: 5, voteSeconds: null, questionSeconds: 30, questionLevels: ['medium', 'hard'], questionCategories: [] },
       round: 0,
       word: '',
       wordChoices: [],
@@ -362,7 +362,9 @@ export class Room {
   }
 
   private ask(): void {
-    const pool = QUESTIONS.filter(q => this.s.config.questionLevels.includes(q.level));
+    const { questionLevels, questionCategories } = this.s.config;
+    const pool = QUESTIONS.filter(q =>
+      questionLevels.includes(q.level) && (questionCategories.length === 0 || questionCategories.includes(q.category)));
     let fresh = pool.filter(q => !this.usedQuestions.has(q));
     if (fresh.length === 0) {
       for (const question of pool) this.usedQuestions.delete(question);

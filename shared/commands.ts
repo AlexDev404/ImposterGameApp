@@ -1,3 +1,4 @@
+import { QUESTION_CATEGORIES } from './categories.ts';
 import { LEVELS } from './levels.ts';
 import { z } from 'zod';
 import { CODE_LENGTH, MAX_NAME_LENGTH, MAX_QUESTION_SECONDS, MAX_ROUNDS, MAX_VOTE_SECONDS, MAX_WORD_LENGTH, MIN_QUESTION_SECONDS, MIN_ROUNDS,
@@ -38,6 +39,7 @@ export const commandSchema = z.discriminatedUnion('type', [
       voteSeconds: z.number().int().min(MIN_VOTE_SECONDS).max(MAX_VOTE_SECONDS).nullable(),
       questionSeconds: z.number().int().min(MIN_QUESTION_SECONDS).max(MAX_QUESTION_SECONDS),
       questionLevels: z.array(z.enum(LEVELS)).min(1).max(LEVELS.length),
+      questionCategories: z.array(z.enum(QUESTION_CATEGORIES)).max(QUESTION_CATEGORIES.length),
     }).partial(),
   }),
   z.object({

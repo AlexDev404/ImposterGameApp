@@ -33,7 +33,7 @@ The iOS app has been sent for review to Apple! The app works amazingly on the ph
 * **Flexible Player Count:** Works with groups of 3-12 players.
 * **Clean, Modern Interface:** Beautiful design optimized for mobile.
 * **Quick Setup:** Start a game in seconds with customizable settings.
-* **Word Pool:** Starts with over 1,300 words in three levels, Easy, Medium and Hard, to play separately or mixed. They're mostly hand-picked from [pq-words](https://github.com/Pandaqi/pq-words) (MIT). Add your own or remove any.
+* **Word Pool:** Starts with over 1,300 words in three levels, Easy, Medium and Hard, and eight categories such as Animals or Food & drink, to play separately or mixed. They're mostly hand-picked from [pq-words](https://github.com/Pandaqi/pq-words) (MIT). Add your own or remove any.
 * **Rigged Quiz:** A trivia game where one of you knows every answer, and is lying.
 * **Themes:** Light, Dark or matching your device, plus Midnight, Forest, Sunset, Terminal and Bubblegum.
 * **Strategic Gameplay:** Bluffing, deduction, and social interaction at its best.
@@ -108,7 +108,7 @@ Open the same address on a TV, or on a laptop you cast from, choose **Use this s
 5. Everyone sees who picked what, and whose hint was wrong. Once is bad luck; three times is suspicious.
 6. After 3 to 9 questions, vote on who rigged it. Catching an imposter is worth 2 points to the civilians; missing is worth 2 to the imposters. Most points wins.
 
-The host picks how hard the questions are: easy, medium, hard or any mix.
+The host picks how hard the questions are (easy, medium, hard or any mix) and what they're about, such as music, geography or film and TV.
 
 | | |
 | --- | --- |

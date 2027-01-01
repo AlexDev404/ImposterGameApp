@@ -5,7 +5,8 @@ import useLocalStorage from './hooks/useLocalStorage';
 import { useTheme } from './hooks/useTheme';
 import { LOCAL_STORAGE_KEYS, DEFAULT_SETTINGS, MAX_HISTORY_SIZE } from './constants';
 import { LEVELS, type Level } from './shared/levels';
-import { STARTER_WORDS, wordsAtLevels } from './words';
+import type { WordCategory } from './shared/categories';
+import { STARTER_WORDS, chooseWords } from './words';
 import { pickImposters } from './shared/rules';
 import type { Seat } from './lib/api';
 import { clearSeat, loadSeat, saveSeat } from './lib/seat';
@@ -42,13 +43,15 @@ const App: React.FC = () => {
   const [roomCode, setRoomCode] = useState(opened.roomCode);
   const [wordPool, setWordPool] = useLocalStorage<string[]>(LOCAL_STORAGE_KEYS.WORDS, STARTER_WORDS);
   const [levels, setLevels] = useLocalStorage<Level[]>(LOCAL_STORAGE_KEYS.LEVELS, [...LEVELS]);
+  const [categories, setCategories] = useLocalStorage<WordCategory[]>(LOCAL_STORAGE_KEYS.CATEGORIES, []);
   const [settings, setSettings] = useLocalStorage<Settings>(LOCAL_STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
   const [gameHistory, setGameHistory] = useLocalStorage<GameHistoryEntry[]>(LOCAL_STORAGE_KEYS.GAME_HISTORY, []);
   const [gameState, setGameState] = useState<GameState | null>(null);
 
   useTheme(settings.theme);
 
-  const words = useMemo(() => wordsAtLevels(wordPool, levels), [wordPool, levels]);
+  const words = useMemo(() => chooseWords(wordPool, levels, categories), [wordPool, levels, categories]);
+  const wordFilter = { wordCount: words.length, levels, setLevels, categories, setCategories };
 
   const navigate = (newScreen: Screen) => {
     setScreen(newScreen);
@@ -134,7 +137,7 @@ const App: React.FC = () => {
       case Screen.Home:
         return <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
       case Screen.Setup:
-        return <SetupScreen onStartGame={startGame} onNavigate={navigate} wordCount={words.length} levels={levels} setLevels={setLevels} onVibrate={handleVibrate} />;
+        return <SetupScreen onStartGame={startGame} onNavigate={navigate} wordFilter={wordFilter} onVibrate={handleVibrate} />;
       case Screen.WordPool:
         return <WordPoolScreen wordPool={wordPool} setWordPool={setWordPool} onNavigate={navigate} onVibrate={handleVibrate} />;
       case Screen.Settings:
@@ -147,7 +150,7 @@ const App: React.FC = () => {
       case Screen.Party:
         return <PartyScreen initialCode={roomCode} onSeated={takeSeat} onBack={() => goHome()} onVibrate={handleVibrate} />;
       case Screen.Room:
-        return seat ? <RoomScreen seat={seat} words={words} levels={levels} setLevels={setLevels} onExit={goHome} onVibrate={handleVibrate} /> : <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
+        return seat ? <RoomScreen seat={seat} words={words} wordFilter={wordFilter} onExit={goHome} onVibrate={handleVibrate} /> : <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
       case Screen.Display:
         return <DisplayScreen initialCode={roomCode} onExit={() => goHome()} />;
       default:

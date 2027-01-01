@@ -1,3 +1,4 @@
+import type { QuestionCategory } from './categories.ts';
 import type { Level } from './levels.ts';
 
 /**
@@ -54,6 +55,8 @@ export interface RoomConfig {
   questionSeconds: number;
   /** Quiz mode: how hard the questions are. */
   questionLevels: Level[];
+  /** Quiz mode: what the questions are about. Empty means everything. */
+  questionCategories: QuestionCategory[];
 }
 
 export interface PlayerView {

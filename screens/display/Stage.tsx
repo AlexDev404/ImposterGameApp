@@ -146,7 +146,7 @@ const Question = ({ room }: SceneProps) => {
   const { players, done, total } = progress(room);
   const isHinting = room.phase === 'hint';
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3">
+    <div className={cn('flex h-full flex-col items-center justify-center', players.length > 6 ? 'gap-1.5' : 'gap-3')}>
       <Countdown room={room} className="text-5xl leading-none" />
       <Title title={room.quiz!.question} className={questionSize(room)}>{isHinting ? 'Everyone has a hint on their phone. Put yours on the table.' : 'Who do you believe? Some hints are wrong, and the imposter made theirs up.'}</Title>
       <AnswerTiles room={room} className="text-2xl" />
@@ -162,8 +162,8 @@ const Answer = ({ room }: SceneProps) => {
   const quiz = room.quiz!;
   const silent = (quiz.picks ?? []).filter(p => p.choice === null).flatMap(p => findPlayer(room, p.playerId) ?? []);
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3">
-      <p className={cn('rounded-full px-6 py-1.5 text-2xl font-extrabold', quiz.results.at(-1) ? 'bg-highlight text-background' : 'bg-destructive text-white')}>
+    <div className="flex h-full flex-col items-center justify-center gap-2">
+      <p className={cn('rounded-full px-6 py-1 text-2xl font-extrabold', quiz.results.at(-1) ? 'bg-highlight text-background' : 'bg-destructive text-white')}>
         {quiz.results.at(-1) ? 'Point to the civilians' : 'Point to the imposters'}
       </p>
       <h1 className={cn('text-center font-extrabold tracking-tight text-balance', questionSize(room))}>{quiz.question}</h1>

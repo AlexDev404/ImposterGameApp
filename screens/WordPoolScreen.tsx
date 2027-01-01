@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { MAX_WORD_LENGTH } from '../shared/rules';
-import { STARTER_WORDS, levelOf } from '../words';
-import { LEVEL_NAMES } from '../components/LevelField';
+import { STARTER_WORDS, labelsOf } from '../words';
+import { WORD_CATEGORY_NAMES } from '../shared/categories';
+import { LEVEL_NAMES } from '../shared/levels';
 import { Screen } from '../types';
 import ScreenHeader from '../components/ScreenHeader';
 import { Button } from '@/components/ui/button';
@@ -56,10 +57,12 @@ const WordPoolScreen = ({ wordPool, setWordPool, onNavigate, onVibrate }: WordPo
         {search ? `${matches.length} of ${wordPool.length} words` : `${wordPool.length} words`}
       </p>
       <ul className="-mr-2 min-h-0 grow space-y-2 overflow-y-auto pr-2">
-        {matches.map(word => (
+        {matches.map(word => {
+          const label = labelsOf(word);
+          return (
           <li key={word} className="flex items-center justify-between gap-2 rounded-lg bg-secondary py-1.5 pr-1.5 pl-4">
             <span className="min-w-0 grow text-lg break-words">{word}</span>
-            <span className="text-sm text-muted-foreground">{LEVEL_NAMES[levelOf(word)!] ?? 'Yours'}</span>
+            <span className="text-sm text-muted-foreground">{label ? `${WORD_CATEGORY_NAMES[label.category]} · ${LEVEL_NAMES[label.level]}` : 'Yours'}</span>
             <Button
               variant="ghost"
               size="icon-lg"
@@ -70,7 +73,8 @@ const WordPoolScreen = ({ wordPool, setWordPool, onNavigate, onVibrate }: WordPo
               <Trash2 className="size-5" />
             </Button>
           </li>
-        ))}
+          );
+        })}
         {wordPool.length === 0 && (
           <li className="pt-16 text-center text-muted-foreground">
             <p>Your word pool is empty.</p>

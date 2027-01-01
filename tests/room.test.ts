@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { maxImposters, pickImposters } from '../shared/rules';
+import { QUESTION_CATEGORIES } from '../shared/categories';
+import { MAX_QUESTIONS, maxImposters, pickImposters } from '../shared/rules';
 import { LEVELS } from '../shared/levels';
 import { QUESTIONS } from '../server/domain/questions';
 import { GameError } from '../server/domain/room';
@@ -367,7 +368,7 @@ test('changing one setting leaves the others alone', () => {
   const { room } = new Table(3);
   room.configure({ mode: 'solo' });
   room.configure({ voteSeconds: 20 });
-  assert.deepEqual(room.state.config, { mode: 'solo', imposterCount: 1, rounds: 3, voteSeconds: 20, questionSeconds: 30, questionLevels: ['medium', 'hard'] });
+  assert.deepEqual(room.state.config, { mode: 'solo', imposterCount: 1, rounds: 3, voteSeconds: 20, questionSeconds: 30, questionLevels: ['medium', 'hard'], questionCategories: [] });
 });
 
 /** Everyone answers; `right` of the civilians correctly. The imposter always picks wrong. */
@@ -481,13 +482,23 @@ test('quiz: a few honest hints are wrong, but never most of them', () => {
   assert.deepEqual([...seen].sort(), [0, 1, 2]);
 });
 
-test('quiz: only asks questions of the chosen levels', () => {
-  const table = started(4, { mode: 'quiz', rounds: 9, questionLevels: ['easy'] });
+test('quiz: only asks questions of the chosen levels and categories', () => {
+  const table = started(4, { mode: 'quiz', rounds: 9, questionLevels: ['easy'], questionCategories: ['music', 'geography'] });
   for (let i = 0; i < 9; i++) {
     table.advanceTo('question');
     const asked = QUESTIONS.find(q => q.question === table.room.state.question!.text);
     assert.equal(asked?.level, 'easy');
+    assert.ok(['music', 'geography'].includes(asked.category));
     table.next();
+  }
+});
+
+test('quiz: every mix of level and category lasts a whole game without repeats', () => {
+  for (const level of LEVELS) {
+    for (const category of QUESTION_CATEGORIES) {
+      const { length } = QUESTIONS.filter(q => q.level === level && q.category === category);
+      assert.ok(length >= MAX_QUESTIONS, `${level} ${category}: ${length}`);
+    }
   }
 });
 

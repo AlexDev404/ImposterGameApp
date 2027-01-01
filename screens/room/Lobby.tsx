@@ -5,11 +5,13 @@ import {
   DEFAULT_VOTE_SECONDS, MAX_PLAYERS, MAX_QUESTIONS, MAX_QUESTION_SECONDS, MAX_ROUNDS, MAX_VOTE_SECONDS,
   MIN_QUESTIONS, MIN_QUESTION_SECONDS, MIN_ROUNDS, MIN_VOTE_SECONDS, maxImposters,
 } from '../../shared/rules';
-import type { Level } from '../../shared/levels';
+import { QUESTION_CATEGORY_NAMES } from '../../shared/categories';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
 import { MODES, plural } from '../../lib/room';
 import Avatar from '../../components/party/Avatar';
 import QrCode from '../../components/party/QrCode';
+import CategoryField from '../../components/CategoryField';
+import WordFilter, { type WordFilterProps } from '../../components/WordFilter';
 import LevelField from '../../components/LevelField';
 import SliderField from '../../components/SliderField';
 import SwitchField from '../../components/SwitchField';
@@ -21,12 +23,10 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 interface LobbyProps {
   room: RoomView;
   send: (command: Command) => void;
-  wordCount: number;
-  levels: Level[];
-  setLevels: (levels: Level[]) => void;
+  wordFilter: WordFilterProps;
 }
 
-const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
+const Lobby = ({ room, send, wordFilter }: LobbyProps) => {
   const { config, players, you } = room;
   const origin = useJoinOrigin();
   const isHost = you?.isHost ?? false;
@@ -105,6 +105,7 @@ const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
                     onChange={questionSeconds => configure({ questionSeconds })}
                   />
                   <LevelField label="How hard" levels={config.questionLevels} onChange={questionLevels => configure({ questionLevels })} />
+                  <CategoryField names={QUESTION_CATEGORY_NAMES} chosen={config.questionCategories} onChange={questionCategories => configure({ questionCategories })} />
                 </>
               ) : (
                 <>
@@ -130,10 +131,7 @@ const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
                       </>
                     )}
                   </div>
-                  <LevelField levels={levels} onChange={setLevels} />
-                  <p className="text-sm text-muted-foreground">
-                    Words come from this phone's word pool ({plural(wordCount, 'word')}).
-                  </p>
+                  <WordFilter {...wordFilter} />
                 </>
               )}
             </>

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Flag, LogOut } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Command } from '../../shared/commands';
-import type { Level } from '../../shared/levels';
+import type { WordFilterProps } from '../../components/WordFilter';
 import { useRoom } from '../../hooks/useRoom';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { sendCommand, type Seat } from '../../lib/api';
@@ -17,14 +17,13 @@ interface RoomScreenProps {
   seat: Seat;
   /** What the host's game draws from. */
   words: string[];
-  levels: Level[];
-  setLevels: (levels: Level[]) => void;
+  wordFilter: WordFilterProps;
   onExit: (message?: string) => void;
   onVibrate: () => void;
 }
 
 /** A player's phone in a party room. */
-const RoomScreen = ({ seat, words, levels, setLevels, onExit, onVibrate }: RoomScreenProps) => {
+const RoomScreen = ({ seat, words, wordFilter, onExit, onVibrate }: RoomScreenProps) => {
   const { room, live, ended } = useRoom(seat);
   useWakeLock();
 
@@ -59,7 +58,7 @@ const RoomScreen = ({ seat, words, levels, setLevels, onExit, onVibrate }: RoomS
   const isPlaying = phase !== 'lobby' && phase !== 'gameover';
 
   const renderPhase = () => {
-    if (phase === 'lobby') return <Lobby room={room} send={send} wordCount={words.length} levels={levels} setLevels={setLevels} />;
+    if (phase === 'lobby') return <Lobby room={room} send={send} wordFilter={wordFilter} />;
     if (phase === 'gameover') return <GameOver room={room} />;
     if (!me.playing) {
       return (
