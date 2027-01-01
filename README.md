@@ -1,11 +1,4 @@
-<div align="center">
-  <img 
-  src="https://user-gen-media-assets.s3.amazonaws.com/seedream_images/cb3d7829-2e91-4e95-bb1e-33208511d01c.png" 
-  alt="Imposter App Icon" 
-  width="180" 
-  height="180">
-
-# Imposter
+# Imposter Party
 
 🔄 **Original repository by @kas021:** [https://github.com/kas021/ImposterGameApp](https://github.com/kas021/ImposterGameApp)
 
