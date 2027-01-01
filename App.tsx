@@ -3,7 +3,8 @@ import { toast } from 'sonner';
 import { Screen, Settings, GameState, GameHistoryEntry } from './types';
 import useLocalStorage from './hooks/useLocalStorage';
 import { useTheme } from './hooks/useTheme';
-import { LOCAL_STORAGE_KEYS, INITIAL_WORDS, DEFAULT_SETTINGS, MAX_HISTORY_SIZE } from './constants';
+import { LOCAL_STORAGE_KEYS, DEFAULT_SETTINGS, MAX_HISTORY_SIZE } from './constants';
+import { STARTER_WORDS } from './words';
 import { pickImposters } from './shared/rules';
 import type { Seat } from './lib/api';
 import { clearSeat, loadSeat, saveSeat } from './lib/seat';
@@ -38,7 +39,7 @@ const App: React.FC = () => {
   const [screen, setScreen] = useState<Screen>(opened.screen);
   const [seat, setSeat] = useState<Seat | null>(opened.seat);
   const [roomCode, setRoomCode] = useState(opened.roomCode);
-  const [wordPool, setWordPool] = useLocalStorage<string[]>(LOCAL_STORAGE_KEYS.WORDS, INITIAL_WORDS);
+  const [wordPool, setWordPool] = useLocalStorage<string[]>(LOCAL_STORAGE_KEYS.WORDS, STARTER_WORDS);
   const [settings, setSettings] = useLocalStorage<Settings>(LOCAL_STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
   const [gameHistory, setGameHistory] = useLocalStorage<GameHistoryEntry[]>(LOCAL_STORAGE_KEYS.GAME_HISTORY, []);
   const [gameState, setGameState] = useState<GameState | null>(null);

@@ -8,29 +8,6 @@ export const LOCAL_STORAGE_KEYS = {
   GAME_HISTORY: 'imposter_game_history',
 };
 
-export const INITIAL_WORDS: string[] = [
-  'Apple',
-  'Banana',
-  'Carrot',
-  'Dog',
-  'Elephant',
-  'Forest',
-  'Guitar',
-  'House',
-  'Internet',
-  'Jungle',
-  'Kangaroo',
-  'Lion',
-  'Mountain',
-  'Ninja',
-  'Ocean',
-  'Penguin',
-  'Queen',
-  'Rainbow',
-  'Sun',
-  'Tiger',
-];
-
 export const DEFAULT_SETTINGS: Settings = {
   theme: Theme.System,
   backgroundAnimation: true,

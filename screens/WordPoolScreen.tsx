@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { MAX_WORD_LENGTH } from '../shared/rules';
+import { STARTER_WORDS } from '../words';
 import { Screen } from '../types';
 import ScreenHeader from '../components/ScreenHeader';
 import { Button } from '@/components/ui/button';
@@ -16,12 +17,17 @@ interface WordPoolScreenProps {
 const WordPoolScreen = ({ wordPool, setWordPool, onNavigate, onVibrate }: WordPoolScreenProps) => {
   const [newWord, setNewWord] = useState('');
 
+  // The box for new words doubles as a search, which also shows if a word is already in.
+  const word = newWord.trim();
+  const search = word.toLowerCase();
+  const matches = wordPool.filter(other => other.toLowerCase().includes(search));
+  const isNew = word !== '' && !matches.some(other => other.toLowerCase() === search);
+
   const handleAddWord = (event: FormEvent) => {
     event.preventDefault();
     onVibrate();
-    const word = newWord.trim();
-    if (word && !wordPool.includes(word)) {
-      setWordPool([...wordPool, word]);
+    if (isNew) {
+      setWordPool([word, ...wordPool]);
       setNewWord('');
     }
   };
@@ -39,14 +45,17 @@ const WordPoolScreen = ({ wordPool, setWordPool, onNavigate, onVibrate }: WordPo
           value={newWord}
           maxLength={MAX_WORD_LENGTH}
           onChange={event => setNewWord(event.target.value)}
-          placeholder="Add a new word..."
-          aria-label="New word"
+          placeholder="Find or add a word..."
+          aria-label="Find or add a word"
           className="h-12 text-base"
         />
-        <Button type="submit" size="icon" className="size-12" aria-label="Add word"><Plus className="size-6" /></Button>
+        <Button type="submit" disabled={!isNew} size="icon" className="size-12" aria-label="Add word"><Plus className="size-6" /></Button>
       </form>
+      <p className="mb-2 text-sm text-muted-foreground" aria-live="polite">
+        {search ? `${matches.length} of ${wordPool.length} words` : `${wordPool.length} words`}
+      </p>
       <ul className="-mr-2 min-h-0 grow space-y-2 overflow-y-auto pr-2">
-        {wordPool.map(word => (
+        {matches.map(word => (
           <li key={word} className="flex items-center justify-between gap-2 rounded-lg bg-secondary py-1.5 pr-1.5 pl-4">
             <span className="min-w-0 text-lg break-words">{word}</span>
             <Button
@@ -64,6 +73,9 @@ const WordPoolScreen = ({ wordPool, setWordPool, onNavigate, onVibrate }: WordPo
           <li className="pt-16 text-center text-muted-foreground">
             <p>Your word pool is empty.</p>
             <p>Add some words to play!</p>
+            <Button className="mt-6" onClick={() => { onVibrate(); setWordPool(STARTER_WORDS); }}>
+              Use the {STARTER_WORDS.length} starter words
+            </Button>
           </li>
         )}
       </ul>

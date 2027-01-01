@@ -40,6 +40,7 @@ The iOS app has been sent for review to Apple! The app works amazingly on the ph
 * **Flexible Player Count:** Works with groups of 3-12 players.
 * **Clean, Modern Interface:** Beautiful design optimized for mobile.
 * **Quick Setup:** Start a game in seconds with customizable settings.
+* **Word Pool:** Starts with over 850 words, hand-picked from [pq-words](https://github.com/Pandaqi/pq-words) (MIT). Add your own or remove any.
 * **Themes:** Light, Dark or matching your device, plus Midnight, Forest, Sunset, Terminal and Bubblegum.
 * **Strategic Gameplay:** Bluffing, deduction, and social interaction at its best.
 
