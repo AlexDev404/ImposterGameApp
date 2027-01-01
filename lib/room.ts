@@ -1,0 +1,120 @@
+import type { GameMode, PlayerView, PointReason, RoomView, VoteTarget } from '../shared/protocol';
+import { POINTS } from '../shared/rules';
+
+/** Wording and lookups shared by the phone and TV screens. */
+
+export const MODES: Record<GameMode, { name: string; summary: string; rules: string[] }> = {
+  classic: {
+    name: 'Team vote',
+    summary: 'Work together to vote the imposters out.',
+    rules: [
+      'Everyone but the imposters gets the secret word. Take turns giving a one-word clue out loud.',
+      'Talk it over, then vote on your phones. Most votes is out; a tie spares everyone.',
+      'Civilians win when the last imposter is out. Imposters win when they match the civilians in number.',
+    ],
+  },
+  solo: {
+    name: 'Free-for-all',
+    summary: 'No teams, nobody is voted out. Most points wins.',
+    rules: [
+      'A new word and a new imposter every round. Give your clues out loud, then accuse someone in secret.',
+      `Accuse an imposter: +${POINTS.sharpEye}, and +${POINTS.loneWolf} more if you're the only one who saw it. So don't share your hunch.`,
+      `Innocent but accused: +${POINTS.decoy} per accuser, up to ${POINTS.maxDecoy}. Acting guilty pays.`,
+      `Imposter: +${POINTS.getaway} if less than half the others accuse you, +${POINTS.heist} if you pick out the secret word.`,
+    ],
+  },
+};
+
+export const REASONS: Record<PointReason, string> = {
+  sharpEye: 'Sharp eye',
+  loneWolf: 'Only one who saw it',
+  decoy: 'Decoy',
+  getaway: 'Got away',
+  heist: 'Stole the word',
+};
+
+export const findPlayer = (room: RoomView, id: string | null | undefined): PlayerView | undefined =>
+  room.players.find(p => p.id === id);
+
+/** Everyone taking part in the current round, in seat order. */
+export const inRound = (room: RoomView): PlayerView[] =>
+  room.players.filter(p => room.turnOrder.includes(p.id));
+
+export const progress = (room: RoomView) => {
+  const players = inRound(room);
+  return { players, done: players.filter(p => p.done).length, total: players.length };
+};
+
+/** Steps a name down in size rather than cutting it short. Pass classes from large to small. */
+export const fitName = (name: string, short: string, medium: string, long: string): string =>
+  name.length <= 8 ? short : name.length <= 11 ? medium : long;
+
+export const plural = (count: number, noun: string): string => `${count} ${noun}${count === 1 ? '' : 's'}`;
+
+export interface VoteRow {
+  target: VoteTarget;
+  voters: PlayerView[];
+}
+
+/** The billboard: one row per accused player, in seat order, then skips and no-shows. */
+export const voteRows = (room: RoomView): VoteRow[] => {
+  const targets: VoteTarget[] = [...room.players.map(p => p.id), 'skip', null];
+  return targets
+    .map(target => ({
+      target,
+      voters: (room.votes ?? [])
+        .filter(vote => vote.target === target)
+        .flatMap(vote => findPlayer(room, vote.voterId) ?? []),
+    }))
+    .filter(row => row.voters.length > 0);
+};
+
+export const verdictText = (room: RoomView): { kicker: string; headline: string; detail: string } => {
+  const { verdict } = room;
+  if (verdict?.mode === 'solo') {
+    const names = verdict.imposterIds.map(id => findPlayer(room, id)?.name ?? 'Someone who left');
+    return {
+      kicker: 'Unmasked',
+      headline: names.length === 1
+        ? `${names[0]} was the imposter`
+        : `${names.slice(0, -1).join(', ')} and ${names.at(-1)} were the imposters`,
+      detail: `The word was ${verdict.word}.`,
+    };
+  }
+  const name = findPlayer(room, verdict?.ejectedId)?.name ?? 'They';
+  const left = verdict?.impostersLeft ?? 0;
+  const remaining = `${plural(left, 'imposter')} still at the table.`;
+  switch (verdict?.outcome) {
+    case 'caught':
+      return {
+        kicker: 'Caught',
+        headline: `${name} was an imposter`,
+        detail: left === 0 ? 'That was the last one.' : remaining,
+      };
+    case 'wrong':
+      return { kicker: 'Wrong call', headline: `${name} was innocent`, detail: remaining };
+    case 'tie':
+      return { kicker: 'Tied vote', headline: 'Nobody is out', detail: remaining };
+    default:
+      return { kicker: 'Vote skipped', headline: 'Nobody is out', detail: remaining };
+  }
+};
+
+/** Classic mode: whether the verdict on show ends the game. */
+export const isDecisive = (room: RoomView): boolean => {
+  if (room.verdict?.mode !== 'classic') return false;
+  const alive = inRound(room).filter(p => p.alive).length;
+  const { impostersLeft } = room.verdict;
+  return impostersLeft === 0 || impostersLeft >= alive - impostersLeft;
+};
+
+export const finalText = (room: RoomView): string => {
+  if (room.config.mode === 'solo') {
+    const winners = (room.final?.standings ?? []).filter(s => s.place === 1);
+    if (winners.length !== 1) return "It's a tie at the top";
+    return `${findPlayer(room, winners[0].playerId)?.name} wins`;
+  }
+  if (room.final?.winner === 'civilians') return 'Civilians win';
+  if (room.final?.winner === 'imposters') return 'Imposters win';
+  return 'Game over';
+};

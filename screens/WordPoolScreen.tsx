@@ -1,7 +1,10 @@
-import React, { useState, useRef } from 'react';
+import { useState, type FormEvent } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
+import { MAX_WORD_LENGTH } from '../shared/rules';
 import { Screen } from '../types';
-import Button from '../components/Button';
-import { ArrowLeftIcon, PlusIcon, TrashIcon } from '../components/icons';
+import ScreenHeader from '../components/ScreenHeader';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface WordPoolScreenProps {
   wordPool: string[];
@@ -10,15 +13,15 @@ interface WordPoolScreenProps {
   onVibrate: () => void;
 }
 
-const WordPoolScreen: React.FC<WordPoolScreenProps> = ({ wordPool, setWordPool, onNavigate, onVibrate }) => {
+const WordPoolScreen = ({ wordPool, setWordPool, onNavigate, onVibrate }: WordPoolScreenProps) => {
   const [newWord, setNewWord] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleAddWord = () => {
+  const handleAddWord = (event: FormEvent) => {
+    event.preventDefault();
     onVibrate();
-    const trimmedWord = newWord.trim();
-    if (trimmedWord && !wordPool.includes(trimmedWord)) {
-      setWordPool([...wordPool, trimmedWord]);
+    const word = newWord.trim();
+    if (word && !wordPool.includes(word)) {
+      setWordPool([...wordPool, word]);
       setNewWord('');
     }
   };
@@ -27,59 +30,43 @@ const WordPoolScreen: React.FC<WordPoolScreenProps> = ({ wordPool, setWordPool, 
     onVibrate();
     setWordPool(wordPool.filter(word => word !== wordToRemove));
   };
-  
-  const handleBack = () => {
-    onVibrate();
-    onNavigate(Screen.Home);
-  };
-  
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      handleAddWord();
-    }
-  }
 
   return (
-    <div className="flex flex-col h-full w-full max-w-sm mx-auto">
-      <div className="flex items-center justify-between flex-shrink-0">
-        <button onClick={handleBack} className="p-2 -ml-2 text-[var(--color-text-muted)] hover:text-[var(--color-text-main)] transition-colors">
-          <ArrowLeftIcon className="w-8 h-8"/>
-        </button>
-        <h2 className="text-3xl font-bold">Word Pool</h2>
-        <div className="w-8"></div>
-      </div>
-      
-      <div className="my-4 bg-black/20 backdrop-blur-sm rounded-xl flex items-center p-1 border border-white/20">
-        <input
-          ref={inputRef}
-          type="text"
+    <div className="mx-auto flex h-full w-full max-w-sm flex-col">
+      <ScreenHeader title="Word Pool" onBack={() => { onVibrate(); onNavigate(Screen.Home); }} />
+      <form onSubmit={handleAddWord} className="my-4 flex gap-2">
+        <Input
           value={newWord}
-          onChange={(e) => setNewWord(e.target.value)}
-          onKeyDown={handleKeyDown}
+          maxLength={MAX_WORD_LENGTH}
+          onChange={event => setNewWord(event.target.value)}
           placeholder="Add a new word..."
-          className="flex-grow bg-transparent p-3 outline-none text-[var(--color-text-main)] placeholder:text-[var(--color-text-muted)]"
+          aria-label="New word"
+          className="h-12 text-base"
         />
-        <button onClick={handleAddWord} className="bg-[var(--color-primary)] rounded-lg p-3 m-1 transition-colors hover:bg-[var(--color-primary-hover)] active:scale-95">
-          <PlusIcon className="w-6 h-6 text-[var(--color-text-on-primary)]" />
-        </button>
-      </div>
-
-      <div className="flex-grow overflow-y-auto pr-2 -mr-2 space-y-2">
-        {wordPool.map((word, index) => (
-          <div key={index} className="flex items-center justify-between bg-white/5 p-3 rounded-lg">
-            <span className="text-lg">{word}</span>
-            <button onClick={() => handleRemoveWord(word)} className="p-1 text-red-400 hover:text-red-300 transition-colors">
-              <TrashIcon className="w-5 h-5"/>
-            </button>
-          </div>
+        <Button type="submit" size="icon" className="size-12" aria-label="Add word"><Plus className="size-6" /></Button>
+      </form>
+      <ul className="-mr-2 min-h-0 grow space-y-2 overflow-y-auto pr-2">
+        {wordPool.map(word => (
+          <li key={word} className="flex items-center justify-between gap-2 rounded-lg bg-secondary py-1.5 pr-1.5 pl-4">
+            <span className="min-w-0 text-lg break-words">{word}</span>
+            <Button
+              variant="ghost"
+              size="icon-lg"
+              className="text-imposter"
+              aria-label={`Remove ${word}`}
+              onClick={() => handleRemoveWord(word)}
+            >
+              <Trash2 className="size-5" />
+            </Button>
+          </li>
         ))}
         {wordPool.length === 0 && (
-          <div className="text-center text-[var(--color-text-muted)] pt-16">
+          <li className="pt-16 text-center text-muted-foreground">
             <p>Your word pool is empty.</p>
             <p>Add some words to play!</p>
-          </div>
+          </li>
         )}
-      </div>
+      </ul>
     </div>
   );
 };

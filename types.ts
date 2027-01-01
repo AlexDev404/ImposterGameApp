@@ -5,6 +5,9 @@ export enum Screen {
   Settings,
   Reveal,
   End,
+  Party,
+  Room,
+  Display,
 }
 
 export enum Theme {

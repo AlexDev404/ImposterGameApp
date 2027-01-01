@@ -1,40 +1,49 @@
-import React from 'react';
+import { BookOpen, Settings, Tv } from 'lucide-react';
 import { Screen } from '../types';
-import Button from '../components/Button';
-import { BookOpenIcon, SettingsIcon } from '../components/icons';
+import { Button } from '@/components/ui/button';
 
 interface HomeScreenProps {
   onNavigate: (screen: Screen) => void;
   onVibrate: () => void;
 }
 
-const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigate, onVibrate }) => {
-  const handleNavigate = (screen: Screen) => {
+const HomeScreen = ({ onNavigate, onVibrate }: HomeScreenProps) => {
+  const go = (screen: Screen) => () => {
     onVibrate();
     onNavigate(screen);
-  }
+  };
 
   return (
-    <div className="flex flex-col items-center justify-center h-full w-full max-w-sm mx-auto text-center">
-      <div className="flex-grow flex flex-col items-center justify-center">
-        <h1 className="text-8xl font-extrabold text-white animate-bounce-slow tracking-tighter" style={{ textShadow: '0 0 25px var(--color-accent-glow)' }}>
+    <div className="mx-auto flex h-full w-full max-w-sm flex-col text-center">
+      <div className="flex grow flex-col items-center justify-center">
+        <h1
+          className="animate-title text-7xl font-extrabold tracking-tighter sm:text-8xl"
+          style={{ textShadow: '0 0 25px var(--glow)' }}
+        >
           Imposter
         </h1>
-        <p className="text-xl text-[var(--color-accent-subtle)] mt-2">The offline party game.</p>
+        <p className="mt-2 text-xl text-muted-foreground">Somebody doesn't know the word.</p>
       </div>
-
-      <div className="w-full space-y-4 pb-8">
-        <Button onClick={() => handleNavigate(Screen.Setup)} variant="primary" className="text-2xl py-4">
-          Play
+      <div className="shrink-0 space-y-3 pb-4">
+        <Button size="xl" className="h-18 flex-col gap-0" onClick={go(Screen.Party)}>
+          Party Room
+          <span className="text-sm font-normal">Everyone on their own phone</span>
         </Button>
-        <div className="flex space-x-4">
-          <Button onClick={() => handleNavigate(Screen.WordPool)} variant="secondary">
-            <BookOpenIcon /> Word Pool
+        <Button size="xl" variant="secondary" className="h-18 flex-col gap-0" onClick={go(Screen.Setup)}>
+          Pass the Phone
+          <span className="text-sm font-normal">One phone, works offline</span>
+        </Button>
+        <div className="flex gap-3">
+          <Button size="xl" variant="secondary" className="shrink px-3 text-base" onClick={go(Screen.WordPool)}>
+            <BookOpen /> Word Pool
           </Button>
-          <Button onClick={() => handleNavigate(Screen.Settings)} variant="secondary">
-            <SettingsIcon /> Settings
+          <Button size="xl" variant="secondary" className="shrink px-3 text-base" onClick={go(Screen.Settings)}>
+            <Settings /> Settings
           </Button>
         </div>
+        <Button variant="link" size="lg" className="text-foreground" onClick={go(Screen.Display)}>
+          <Tv /> Use this screen as the TV
+        </Button>
       </div>
     </div>
   );

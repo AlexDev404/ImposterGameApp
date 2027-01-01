@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Themes. The active one is set as data-theme on <html>, see themes.ts. */
+:root,
+[data-theme="classic"] {
+  --background: #1e1b4b;
+  --backdrop: linear-gradient(135deg, #312e81, #7e22ce, #06b6d4);
+  --foreground: #ffffff;
+  --card: rgb(0 0 0 / 0.25);
+  --popover: #27235c;
+  --primary: #0e7490;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(255 255 255 / 0.12);
+  --muted: rgb(255 255 255 / 0.14);
+  --muted-foreground: rgb(255 255 255 / 0.8);
+  --accent: rgb(255 255 255 / 0.2);
+  --highlight: #67e8f9;
+  --glow: rgb(34 211 238 / 0.7);
+  --destructive: #dc2626;
+  --imposter: #ff6b6b;
+  --border: rgb(255 255 255 / 0.18);
+  --input: rgb(255 255 255 / 0.25);
+  --confetti-color-0: #06b6d4;
+  --confetti-color-1: #4f46e5;
+  --confetti-color-2: #a855f7;
+  --confetti-color-3: #60a5fa;
+  --confetti-color-4: #8b5cf6;
+}
+
+[data-theme="terminal"] {
+  --background: #0a0014;
+  --backdrop: linear-gradient(135deg, #000000, #3730a3, #86198f);
+  --popover: #1a0a2b;
+  --primary: #a21caf;
+  --highlight: #f0abfc;
+  --glow: rgb(217 70 239 / 0.7);
+  --confetti-color-0: #d946ef;
+  --confetti-color-2: #ec4899;
+}
+
+[data-theme="forest"] {
+  --background: #1c1917;
+  --backdrop: linear-gradient(135deg, #0f172a, #14532d, #0c4a6e);
+  --foreground: #f1f5f9;
+  --popover: #14281c;
+  --primary: #15803d;
+  --muted-foreground: rgb(241 245 249 / 0.8);
+  --highlight: #86efac;
+  --glow: rgb(22 163 74 / 0.7);
+  --confetti-color-0: #22c55e;
+  --confetti-color-1: #f59e0b;
+  --confetti-color-2: #84cc16;
+  --confetti-color-3: #10b981;
+  --confetti-color-4: #eab308;
+}
+
+[data-theme="daylight"] {
+  --background: #f8fafc;
+  --backdrop: linear-gradient(135deg, #e0f2fe, #dbeafe, #e0e7ff);
+  --foreground: #0f172a;
+  --card: rgb(255 255 255 / 0.6);
+  --popover: #ffffff;
+  --primary: #1d4ed8;
+  --secondary: rgb(15 23 42 / 0.07);
+  --muted: rgb(15 23 42 / 0.1);
+  --muted-foreground: rgb(15 23 42 / 0.75);
+  --accent: rgb(15 23 42 / 0.1);
+  --highlight: #1d4ed8;
+  --glow: rgb(59 130 246 / 0.4);
+  --imposter: #c81e1e;
+  --border: rgb(15 23 42 / 0.15);
+  --input: rgb(15 23 42 / 0.25);
+  --confetti-color-0: #3b82f6;
+  --confetti-color-1: #ef4444;
+  --confetti-color-2: #f97316;
+  --confetti-color-3: #14b8a6;
+  --confetti-color-4: #eab308;
+}
+
+:root {
+  --radius: 0.75rem;
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --ring: var(--highlight);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-imposter: var(--imposter);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --animate-title: title-bounce 2s infinite;
+  --animate-backdrop: backdrop-drift 15s ease infinite;
+  --animate-pop: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-unmask: unmask 1s 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+
+  @keyframes title-bounce {
+    0%, 100% { transform: translateY(-5%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+    50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+  }
+  @keyframes backdrop-drift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.4); }
+  }
+  @keyframes unmask {
+    30% { transform: translateY(-4px) rotate(-6deg); }
+    100% { transform: translateY(70px) rotate(35deg); opacity: 0; }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    overscroll-behavior: none;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

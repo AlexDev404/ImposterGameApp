@@ -1,7 +1,5 @@
-
-import React from 'react';
-import Button from '../components/Button';
 import Confetti from '../components/Confetti';
+import { Button } from '@/components/ui/button';
 
 interface EndScreenProps {
   onPlayAgain: () => void;
@@ -9,38 +7,21 @@ interface EndScreenProps {
   onVibrate: () => void;
 }
 
-const EndScreen: React.FC<EndScreenProps> = ({ onPlayAgain, onGoHome, onVibrate }) => {
-  const handlePlayAgain = () => {
-    onVibrate();
-    onPlayAgain();
-  };
-
-  const handleGoHome = () => {
-    onVibrate();
-    onGoHome();
-  };
-
-  return (
-    <>
-      <Confetti />
-      <div className="flex flex-col items-center justify-center h-full w-full max-w-sm mx-auto text-center">
-        <div className="flex-grow flex flex-col items-center justify-center">
-          <h2 className="text-5xl font-bold mb-4">Game Over!</h2>
-          <p className="text-xl text-white/80">Everyone has seen their word.</p>
-          <p className="text-xl text-white/80 mt-2">Time to find the imposter!</p>
-        </div>
-
-        <div className="w-full space-y-4 pb-8">
-          <Button onClick={handlePlayAgain} variant="primary" className="text-2xl py-4">
-            Play Again
-          </Button>
-          <Button onClick={handleGoHome} variant="secondary">
-            Home
-          </Button>
-        </div>
+const EndScreen = ({ onPlayAgain, onGoHome, onVibrate }: EndScreenProps) => (
+  <>
+    <Confetti />
+    <div className="mx-auto flex h-full w-full max-w-sm flex-col text-center">
+      <div className="flex grow flex-col justify-center">
+        <h1 className="mb-4 text-5xl font-bold">Game Over!</h1>
+        <p className="text-xl text-muted-foreground">Everyone has seen their word.</p>
+        <p className="mt-2 text-xl text-muted-foreground">Time to find the imposter!</p>
       </div>
-    </>
-  );
-};
+      <div className="shrink-0 space-y-4 pb-4">
+        <Button size="xl" onClick={() => { onVibrate(); onPlayAgain(); }}>Play Again</Button>
+        <Button size="xl" variant="secondary" onClick={() => { onVibrate(); onGoHome(); }}>Home</Button>
+      </div>
+    </div>
+  </>
+);
 
 export default EndScreen;

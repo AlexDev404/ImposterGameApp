@@ -1,0 +1,70 @@
+import type { Phase, RoomView } from '../../shared/protocol.ts';
+import type { Player, RoomState } from '../domain/room.ts';
+
+const VOTES_SHOWN: ReadonlySet<Phase> = new Set(['votes', 'verdict', 'scores']);
+
+const isDone = (player: Player, phase: Phase): boolean => {
+  switch (phase) {
+    case 'reveal': return player.ready;
+    case 'guessing': return player.wordGuess !== null;
+    case 'voting': return player.vote !== null;
+    default: return false;
+  }
+};
+
+/**
+ * Read model: what one viewer may see of a room. Pass null for a TV display.
+ * This is the only place secrets are filtered, so nothing else may send state out.
+ */
+export const projectRoom = (state: Readonly<RoomState>, viewerId: string | null, displays: number): RoomView => {
+  const { phase, turnOrder } = state;
+  const votesShown = VOTES_SHOWN.has(phase);
+  const viewer = state.players.find(p => p.id === viewerId && !p.gone);
+
+  // People who left stay visible only while a result still refers to them.
+  const isVisible = (p: Player) =>
+    !p.gone ||
+    (votesShown && turnOrder.includes(p.id)) ||
+    (phase === 'gameover' && !!state.final?.imposterIds.includes(p.id));
+
+  return {
+    code: state.code,
+    phase,
+    step: state.step,
+    config: state.config,
+    round: state.round,
+    displays,
+    players: state.players.filter(isVisible).map(p => ({
+      id: p.id,
+      name: p.name,
+      color: p.color,
+      isHost: p.id === state.hostId,
+      connected: p.connected,
+      playing: p.playing,
+      alive: p.alive,
+      done: isDone(p, phase),
+      score: p.score,
+    })),
+    turnOrder,
+    speakerId: phase === 'discussion' && state.speakerIndex !== null
+      ? turnOrder[state.speakerIndex] ?? null
+      : null,
+    clueRound: state.clueRound,
+    votes: votesShown
+      ? state.players.filter(p => turnOrder.includes(p.id)).map(p => ({ voterId: p.id, target: p.vote }))
+      : null,
+    verdict: state.verdict,
+    final: state.final,
+    you: viewer
+      ? {
+          id: viewer.id,
+          isHost: viewer.id === state.hostId,
+          role: viewer.role,
+          word: viewer.role === 'Civilian' ? state.word : null,
+          vote: viewer.vote,
+          wordChoices: phase === 'guessing' ? state.wordChoices : null,
+          wordGuess: viewer.wordGuess,
+        }
+      : null,
+  };
+};

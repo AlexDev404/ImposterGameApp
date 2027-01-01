@@ -20,7 +20,10 @@
 
 Imposter is a thrilling social deduction game designed for a single device, perfect for groups of friends and family. Players secretly receive a role: either a **Civilian** who gets a secret word, or an **Imposter** who is left in the dark. The goal? Civilians must work together to identify and vote out the imposters, while the imposters must blend in and survive.
 
-All gameplay happens offline on one device—making it the perfect game for road trips, waiting in line, or any time you want to have fun without needing an internet connection.
+There are two ways to play in person:
+
+* **Pass the Phone:** one device, fully offline. Perfect for road trips and waiting in line.
+* **Party Room:** everyone joins from their own phone, the host moves the game along, and an optional TV shows the turns, the votes and the verdicts.
 
 ## 📱 iOS App Update
 
@@ -29,25 +32,54 @@ The iOS app has been sent for review to Apple! The app works amazingly on the ph
 
 ## Key Features
 
-* **Fully Offline:** No internet connection required. Play it anywhere, anytime.
-* **Single Device Gameplay:** Pass one phone around—no need for multiple devices.
+* **Fully Offline:** Pass the Phone needs no connection. Party Rooms only need a shared wifi.
+* **One Device or Many:** Pass one phone around, or let everyone use their own.
+* **TV Display:** Put the votes and verdicts on the big screen.
 * **Flexible Player Count:** Works with groups of 3-12 players.
 * **Clean, Modern Interface:** Beautiful design optimized for mobile.
 * **Quick Setup:** Start a game in seconds with customizable settings.
 * **Strategic Gameplay:** Bluffing, deduction, and social interaction at its best.
 
-## How to Play
+## How to Play (Pass the Phone)
 
 1. **Setup:** Choose the number of players and imposters
 2. **Pass the Phone:** Each player views their role secretly
 3. **Discussion Round:** Players ask questions and share clues about the secret word
 4. **Vote:** Identify and vote out suspected imposters
 
+## Party Room
+
+Clues are given out loud, so nobody types anything. Phones are for your secret card and your vote.
+
+1. One person taps **Party Room → Start a new room**. They're the host, and they play too.
+2. Everyone else scans the QR code, or opens the address and enters the four-letter code. 3 to 12 players.
+3. The host picks a mode and taps through the game: cards, clues, discussion, vote, votes revealed, verdict. Nothing is on a timer.
+
+If someone's phone locks or reloads, they get their seat back. If the host drops off, anyone can take over.
+
+### TV display (optional)
+
+Open the same address on a TV, or on a laptop you cast from, choose **Use this screen as the TV** and enter the room code. It shows whose clue it is, who has guessed or voted so far, who voted for whom, and whether the vote got it right. It never shows the word, a role or a vote before the host reveals them.
+
+### Modes
+
+**Team vote.** Civilians work together. The player with the most votes is out; ties and skips spare everyone. Civilians win when the last imposter is out, imposters win once they match the civilians in number.
+
+**Free-for-all.** Everyone plays for themselves and nobody is voted out. Every round has a new word and new imposters. After the clues, everyone picks the word from a list of six (so the imposter's guess doesn't stand out), then accuses someone in secret. Most points after the last round wins.
+
+| You are | You get points for | Points |
+| --- | --- | --- |
+| Anyone | Accusing an imposter | +2 |
+| Anyone | Being the only one who did | +1 |
+| A civilian | Each player who accuses you | +1, up to 3 |
+| An imposter | Being accused by fewer than half of the others | +3 |
+| An imposter | Picking the secret word | +2 |
+
 ## Local Development Setup
 
 ### Prerequisites
 
-- Node.js 16.0+
+- Node.js 22.12+
 - npm or yarn
 
 ### Installation
@@ -66,16 +98,39 @@ npm install
 ### Running the App
 
 ```bash
-# Start the development server
-npm start
+# Start the development server, party rooms included
+npm run dev
 ```
+
+Open `http://localhost:3000`. Phones on the same wifi use this computer's network address, which the lobby shows and puts in the QR code.
+
+```bash
+npm test            # Game rules and API
+npm run typecheck
+```
+
+### How it's put together
+
+React 19, Tailwind CSS 4 and [shadcn/ui](https://ui.shadcn.com) in the browser; [Hono](https://hono.dev) on the server. Party rooms separate commands from queries (CQRS):
+
+| Path | Role |
+| --- | --- |
+| `shared/commands.ts` | Everything a browser may ask for, validated with Zod |
+| `server/application/partyRooms.ts` | Command handlers, and who may send what |
+| `server/domain/room.ts` | Write model: the rules of the game |
+| `server/application/queries.ts` | Read model: what each phone or TV may see |
+| `server/app.ts` | HTTP: commands are `POST`ed, views are streamed back as server-sent events |
+| `screens/room`, `screens/display` | The phone and TV screens |
 
 ## Building for Production
 
 ```bash
-# Build the app for production
+# Build the app, then serve it together with the party-room API
 npm run build
+npm run serve       # PORT=8080 npm run serve to change the port
 ```
+
+Rooms are kept in memory, so run a single server process. On a static host without the server, only Pass the Phone works.
 
 ## License
 

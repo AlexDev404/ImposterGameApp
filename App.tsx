@@ -1,8 +1,13 @@
 import React, { useState, useCallback, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Screen, Settings, GameState, GameHistoryEntry } from './types';
 import useLocalStorage from './hooks/useLocalStorage';
 import { LOCAL_STORAGE_KEYS, INITIAL_WORDS, DEFAULT_SETTINGS, MAX_HISTORY_SIZE } from './constants';
 import { themes } from './themes';
+import { pickImposters } from './shared/rules';
+import type { Seat } from './lib/api';
+import { clearSeat, loadSeat, saveSeat } from './lib/seat';
+import { Toaster } from './components/ui/sonner';
 import AnimatedBackground from './components/AnimatedBackground';
 import HomeScreen from './screens/HomeScreen';
 import SetupScreen from './screens/SetupScreen';
@@ -10,26 +15,64 @@ import WordPoolScreen from './screens/WordPoolScreen';
 import SettingsScreen from './screens/SettingsScreen';
 import RevealScreen from './screens/RevealScreen';
 import EndScreen from './screens/EndScreen';
+import PartyScreen from './screens/PartyScreen';
+import RoomScreen from './screens/room/RoomScreen';
+import DisplayScreen from './screens/display/DisplayScreen';
+
+/**
+ * Links that open a specific screen:
+ *   ?room=CODE  join a room (what the QR code points to)
+ *   ?tv[=CODE]  act as a TV display
+ */
+const openedWith = () => {
+  const params = new URLSearchParams(window.location.search);
+  const roomCode = params.get('room')?.toUpperCase() ?? '';
+  const seat = loadSeat();
+  if (params.has('tv')) return { screen: Screen.Display, seat: null, roomCode: params.get('tv')!.toUpperCase() };
+  if (seat && (!roomCode || roomCode === seat.code)) return { screen: Screen.Room, seat, roomCode };
+  return { screen: roomCode ? Screen.Party : Screen.Home, seat: null, roomCode };
+};
 
 const App: React.FC = () => {
-  const [screen, setScreen] = useState<Screen>(Screen.Home);
+  const [opened] = useState(openedWith);
+  const [screen, setScreen] = useState<Screen>(opened.screen);
+  const [seat, setSeat] = useState<Seat | null>(opened.seat);
+  const [roomCode, setRoomCode] = useState(opened.roomCode);
   const [wordPool, setWordPool] = useLocalStorage<string[]>(LOCAL_STORAGE_KEYS.WORDS, INITIAL_WORDS);
   const [settings, setSettings] = useLocalStorage<Settings>(LOCAL_STORAGE_KEYS.SETTINGS, DEFAULT_SETTINGS);
   const [gameHistory, setGameHistory] = useLocalStorage<GameHistoryEntry[]>(LOCAL_STORAGE_KEYS.GAME_HISTORY, []);
   const [gameState, setGameState] = useState<GameState | null>(null);
 
-  // Apply theme colors as CSS variables to the root element
+  // Apply the theme to the root element; index.css does the rest
   useEffect(() => {
-    const theme = themes[settings.theme];
+    const theme = themes[settings.theme] ?? themes[DEFAULT_SETTINGS.theme];
     const root = document.documentElement;
-    for (const [key, value] of Object.entries(theme)) {
-      root.style.setProperty(key, value);
-    }
+    root.dataset.theme = theme.slug;
+    root.classList.toggle('dark', theme.dark);
   }, [settings.theme]);
 
   const navigate = (newScreen: Screen) => {
     setScreen(newScreen);
   };
+
+  const takeSeat = (newSeat: Seat) => {
+    saveSeat(newSeat);
+    setSeat(newSeat);
+    window.history.replaceState(null, '', window.location.pathname);
+    navigate(Screen.Room);
+  };
+
+  /** Back to the home screen, and out of any room or display link. */
+  const goHome = useCallback((message?: string) => {
+    setSeat(current => {
+      if (current) clearSeat(current);
+      return null;
+    });
+    setRoomCode('');
+    window.history.replaceState(null, '', window.location.pathname);
+    setScreen(Screen.Home);
+    if (message) toast(message);
+  }, []);
 
   // Centralized vibration handler to respect user settings
   const handleVibrate = useCallback(() => {
@@ -51,66 +94,28 @@ const App: React.FC = () => {
     }
     const secretWord = wordPool[Math.floor(Math.random() * wordPool.length)];
     
-    // --- Adaptive Imposter Selection Algorithm ---
+    // Count how often each position was imposter in past games with this many
+    // players, so that the selection can even it out.
+    const timesImposter = Array(playerCount).fill(0);
+    gameHistory
+      .filter(game => game.playerCount === playerCount)
+      .flatMap(game => game.imposterIndices)
+      .forEach(index => timesImposter[index]++);
+    const imposterIndices = pickImposters(timesImposter, imposterCount);
 
-    // 1. Analyze past games to find imposter frequencies for the current player count.
-    const imposterFrequency = Array(playerCount).fill(0);
-    const relevantHistory = gameHistory.filter(game => game.playerCount === playerCount);
-    
-    relevantHistory.forEach(game => {
-        game.imposterIndices.forEach(index => {
-            if (index < playerCount) {
-                imposterFrequency[index]++;
-            }
-        });
-    });
-
-    // 2. Assign a higher weight to players who have been imposter less often.
-    // The '+1' ensures every player has a chance, even if they were an imposter recently.
-    const maxFrequency = Math.max(0, ...imposterFrequency);
-    const weights = imposterFrequency.map(freq => (maxFrequency - freq + 1));
-
-    // 3. Perform a weighted random selection to choose the imposters.
-    // This avoids simple randomness which can lead to streaks for certain players.
-    const imposterIndices: number[] = [];
-    const availableIndices = Array.from({ length: playerCount }, (_, i) => i);
-    
-    for (let i = 0; i < imposterCount; i++) {
-        const totalWeight = availableIndices.reduce((sum, index) => sum + weights[index], 0);
-        let random = Math.random() * totalWeight;
-
-        let selectedIndex = -1;
-        for (const index of availableIndices) {
-            if (random < weights[index]) {
-                selectedIndex = index;
-                break;
-            }
-            random -= weights[index];
-        }
-        
-        // Fallback in case of floating point inaccuracies
-        if (selectedIndex === -1) { 
-            selectedIndex = availableIndices[availableIndices.length - 1];
-        }
-
-        imposterIndices.push(selectedIndex);
-        // Remove the selected player from the pool for the next iteration
-        availableIndices.splice(availableIndices.indexOf(selectedIndex), 1);
-    }
-
-    // 4. Create the final roles array from the selected indices.
+    // Create the final roles array from the selected indices.
     const roles: ('Imposter' | 'Civilian')[] = Array(playerCount).fill('Civilian');
     imposterIndices.forEach(index => {
         roles[index] = 'Imposter';
     });
     
-    // 5. Record this game's result to inform future selections.
+    // Record this game's result to inform future selections.
     // The history is capped at a max size to keep the algorithm relevant.
     const newHistoryEntry: GameHistoryEntry = {
         timestamp: Date.now(),
         playerCount,
         imposterCount,
-        imposterIndices: imposterIndices.sort((a, b) => a - b),
+        imposterIndices,
         secretWord,
     };
     const updatedHistory = [...gameHistory, newHistoryEntry].slice(-MAX_HISTORY_SIZE);
@@ -140,17 +145,25 @@ const App: React.FC = () => {
         return gameState ? <RevealScreen gameState={gameState} onGameEnd={() => navigate(Screen.End)} onVibrate={handleVibrate} /> : <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
       case Screen.End:
         return <EndScreen onPlayAgain={() => navigate(Screen.Setup)} onGoHome={() => navigate(Screen.Home)} onVibrate={handleVibrate} />;
+      case Screen.Party:
+        return <PartyScreen initialCode={roomCode} onSeated={takeSeat} onBack={() => goHome()} onVibrate={handleVibrate} />;
+      case Screen.Room:
+        return seat ? <RoomScreen seat={seat} wordPool={wordPool} onExit={goHome} onVibrate={handleVibrate} /> : <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
+      case Screen.Display:
+        return <DisplayScreen initialCode={roomCode} onExit={goHome} />;
       default:
         return <HomeScreen onNavigate={navigate} onVibrate={handleVibrate} />;
     }
   };
 
   return (
-    <div className={`h-screen w-screen overflow-hidden font-sans text-[var(--color-text-main)] bg-[var(--color-background-main)]`}>
+    // dvh keeps the bottom buttons clear of mobile browser toolbars.
+    <div className="h-dvh w-screen overflow-hidden">
       <AnimatedBackground animate={settings.backgroundAnimation} />
-      <main className="relative z-10 h-full w-full p-4 flex flex-col items-center justify-center">
+      <main className="relative z-10 flex h-full w-full flex-col items-center justify-center p-4">
         {renderScreen()}
       </main>
+      <Toaster position="top-center" />
     </div>
   );
 };

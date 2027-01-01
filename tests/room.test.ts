@@ -1,0 +1,256 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { maxImposters, pickImposters } from '../shared/rules';
+import { GameError } from '../server/domain/room';
+import { Table, WORDS, seeded } from './helpers';
+
+const started = (size: number, config = {}, seed = 1) => {
+  const table = new Table(size, config, seed);
+  table.room.start(WORDS);
+  return table;
+};
+
+const outcome = (table: Table) => {
+  const { verdict } = table.view();
+  return verdict?.mode === 'classic' ? verdict.outcome : null;
+};
+
+test('pickImposters favours players who were imposter less often', () => {
+  const random = seeded(3);
+  const counts = [0, 0];
+  for (let i = 0; i < 2000; i++) counts[pickImposters([9, 0], 1, random)[0]]++;
+  assert.ok(counts[1] > counts[0] * 5, `${counts}`);
+  assert.ok(counts[0] > 0, 'everyone keeps a chance');
+  assert.deepEqual(pickImposters([0, 0, 0], 3, random), [0, 1, 2]);
+});
+
+test('a game needs three players, and imposters never start in the majority', () => {
+  const two = new Table(2);
+  assert.throws(() => two.room.start(WORDS), GameError);
+  for (let size = 3; size <= 12; size++) {
+    const table = started(size, { imposterCount: 5 });
+    assert.equal(table.imposters.length, maxImposters(size));
+    assert.ok(table.imposters.length < table.civilians.length);
+  }
+});
+
+test('the host moves through the phases by hand and a double tap skips nothing', () => {
+  const table = started(4);
+  assert.equal(table.phase, 'reveal');
+  const { step } = table.room.state;
+  table.room.advance(step);
+  table.room.advance(step);
+  assert.equal(table.phase, 'discussion');
+
+  const first = table.view().speakerId;
+  for (let i = 0; i < 4; i++) table.room.nextSpeaker(table.room.state.step);
+  assert.equal(table.view().speakerId, null, 'the floor opens after the last clue');
+  table.room.startClueRound(table.room.state.step);
+  assert.equal(table.view().speakerId, first);
+  assert.equal(table.view().clueRound, 2);
+});
+
+test('classic: voting out the only imposter wins it for the civilians', () => {
+  const table = started(5);
+  const [imposter] = table.imposters;
+  table.advanceTo('voting');
+  table.vote(Object.fromEntries(table.civilians.map(id => [id, imposter])));
+  table.next();
+  assert.equal(table.view().verdict, null, 'the votes are shown before the verdict');
+  assert.equal(table.view().votes!.filter(v => v.target === imposter).length, 4);
+  table.next();
+  assert.deepEqual(table.view().verdict, {
+    mode: 'classic', outcome: 'caught', ejectedId: imposter, impostersLeft: 0,
+  });
+  table.next();
+  assert.equal(table.view().final!.winner, 'civilians');
+  table.next();
+  assert.equal(table.phase, 'lobby');
+});
+
+test('classic: wrong votes cost civilians until the imposters reach parity', () => {
+  const table = started(5);
+  const voteOut = (target: string) => {
+    table.advanceTo('voting');
+    const voters = table.view().turnOrder.filter(id => id !== target);
+    table.vote(Object.fromEntries(voters.map(id => [id, target])));
+    table.next();
+    table.next();
+    table.next();
+  };
+  const [first, second, third] = table.civilians;
+  voteOut(first);
+  assert.equal(table.phase, 'discussion');
+  assert.equal(table.room.state.round, 2);
+  assert.ok(!table.view().turnOrder.includes(first));
+
+  table.advanceTo('voting');
+  table.room.castVote(first, second);
+  assert.equal(table.view(first).you!.vote, null, 'ejected players have no vote');
+  assert.throws(() => table.room.castVote(second, first), GameError);
+
+  voteOut(second);
+  voteOut(third);
+  assert.equal(table.view().final!.winner, 'imposters');
+});
+
+test('classic: ties and skips eject nobody', () => {
+  const table = started(4);
+  const [a, b, c, d] = table.ids;
+  table.advanceTo('voting');
+  table.vote({ [a]: b, [b]: a });
+  table.advanceTo('verdict');
+  assert.equal(outcome(table), 'tie');
+
+  table.advanceTo('voting');
+  table.vote({ [a]: 'skip', [b]: 'skip', [c]: a });
+  table.advanceTo('verdict');
+  assert.equal(outcome(table), 'skipped');
+
+  table.advanceTo('voting');
+  assert.ok(table.view().players.every(p => !p.done), 'votes are cleared between rounds');
+  table.advanceTo('verdict');
+  assert.equal(outcome(table), 'skipped');
+  assert.ok(table.view().players.find(p => p.id === d)!.alive);
+});
+
+test('solo: points reward sharp eyes, decoys, getaways and stolen words', () => {
+  const table = started(6, { mode: 'solo' });
+  const [imposter] = table.imposters;
+  const [a, b, c, d, e] = table.civilians;
+  table.advanceTo('guessing');
+  table.room.guessWord(imposter, table.room.state.word);
+  table.room.guessWord(a, table.room.state.word);
+  table.room.guessWord(b, 'not on the list');
+  assert.deepEqual(table.view().players.filter(p => p.done).map(p => p.id).sort(), [imposter, a].sort());
+  table.next();
+  table.vote({ [a]: imposter, [b]: c, [c]: d, [d]: c, [e]: c, [imposter]: c });
+  table.advanceTo('verdict');
+
+  const verdict = table.view().verdict!;
+  assert.ok(verdict.mode === 'solo');
+  const points = Object.fromEntries(verdict.entries.map(entry => [entry.playerId, entry.points]));
+  assert.deepEqual(points, {
+    [a]: 3, // Sharp eye and lone wolf. Knowing the word earns a civilian nothing.
+    [b]: 0,
+    [c]: 3, // Accused four times, capped at three.
+    [d]: 1,
+    [e]: 0,
+    [imposter]: 5, // Getaway and heist.
+  });
+});
+
+test('solo: an imposter accused by half the others does not get away', () => {
+  const table = started(5, { mode: 'solo' });
+  const [imposter] = table.imposters;
+  const [a, b] = table.civilians;
+  table.advanceTo('voting');
+  table.vote({ [a]: imposter, [b]: imposter });
+  table.advanceTo('verdict');
+  const verdict = table.view().verdict!;
+  assert.ok(verdict.mode === 'solo');
+  assert.equal(verdict.entries.find(entry => entry.playerId === imposter)!.points, 0);
+  assert.equal(verdict.entries.find(entry => entry.playerId === a)!.points, 2, 'no lone wolf bonus');
+});
+
+test('solo: scores carry over, everyone stays in, and ties share a place', () => {
+  const table = started(4, { mode: 'solo', rounds: 2 });
+  const words = [table.room.state.word];
+  table.advanceTo('scores');
+  const afterOne = table.view().players.map(p => p.score);
+  assert.equal(Math.max(...afterOne), 3, 'an unaccused imposter gets away');
+  table.next();
+  assert.equal(table.phase, 'reveal');
+  words.push(table.room.state.word);
+  assert.notEqual(words[0], words[1]);
+  assert.ok(table.view().players.every(p => p.alive));
+  table.advanceTo('gameover');
+  const { standings } = table.view().final!;
+  assert.equal(standings.length, 4);
+  for (const row of standings) {
+    assert.equal(row.place, standings.filter(other => other.score > row.score).length + 1);
+  }
+});
+
+test('views never leak secrets before they are due', () => {
+  for (const mode of ['classic', 'solo'] as const) {
+    const table = started(5, { mode });
+    const [imposter] = table.imposters;
+    const secretWord = table.room.state.word;
+    for (let i = 0; i < 6; i++) {
+      if (['verdict', 'scores', 'gameover'].includes(table.phase)) break;
+      if (table.phase === 'guessing') table.room.guessWord(imposter, secretWord);
+
+      const tv = JSON.stringify(table.view(null));
+      assert.ok(!tv.includes(secretWord), `TV sees the word during ${table.phase}`);
+      assert.ok(!/Imposter"|Civilian"/.test(tv), `TV sees a role during ${table.phase}`);
+
+      const { you, ...shared } = table.view(imposter);
+      assert.equal(you!.word, null);
+      assert.ok(!JSON.stringify(shared).includes(secretWord));
+      assert.ok(!/Imposter"|Civilian"/.test(JSON.stringify(shared)));
+
+      if (table.phase === 'voting') {
+        table.room.castVote(table.civilians[0], imposter);
+        assert.equal(table.view(imposter).votes, null, 'votes stay secret while voting');
+        assert.ok(table.view(null).players.find(p => p.id === table.civilians[0])!.done);
+      }
+      table.next();
+    }
+  }
+});
+
+test('people can leave at any point without stalling the game', () => {
+  const order = started(6);
+  order.advanceTo('discussion');
+  order.room.nextSpeaker(order.room.state.step);
+  order.room.nextSpeaker(order.room.state.step);
+  const speaker = order.view().speakerId!;
+  const before = order.view().turnOrder.slice(0, 2).find(id => order.civilians.includes(id))!;
+  order.room.removePlayer(before);
+  assert.equal(order.view().speakerId, speaker, 'the turn stays with whoever is speaking');
+
+  const caught = started(5);
+  caught.advanceTo('voting');
+  caught.room.removePlayer(caught.imposters[0]);
+  assert.equal(caught.view().final!.winner, 'civilians');
+
+  const replay = started(5, { mode: 'solo' });
+  const word = replay.room.state.word;
+  replay.advanceTo('voting');
+  replay.room.removePlayer(replay.imposters[0]);
+  assert.equal(replay.phase, 'reveal');
+  assert.equal(replay.room.state.round, 1);
+  assert.notEqual(replay.room.state.word, word);
+
+  const shown = started(5);
+  const [target, voter] = shown.civilians;
+  shown.advanceTo('voting');
+  shown.room.castVote(voter, target);
+  shown.next();
+  shown.room.removePlayer(target);
+  assert.ok(shown.view().players.some(p => p.id === target), 'results can still name them');
+  shown.advanceTo('discussion');
+  assert.ok(!shown.view().players.some(p => p.id === target));
+});
+
+test('late arrivals wait for the next deal', () => {
+  const table = started(3, { mode: 'solo' });
+  table.room.addPlayer('late', 'Late');
+  assert.equal(table.view('late').you!.role, null);
+  table.advanceTo('voting');
+  assert.throws(() => table.room.castVote('p0', 'late'), GameError);
+  table.advanceTo('scores');
+  table.next();
+  assert.ok(table.view('late').you!.role);
+});
+
+test('hosting passes on when the host leaves or drops off', () => {
+  const table = started(4);
+  assert.throws(() => table.room.claimHost('p2'), GameError);
+  table.room.setConnected('p0', false);
+  table.room.claimHost('p2');
+  assert.equal(table.room.state.hostId, 'p2');
+  table.room.removePlayer('p2');
+  assert.equal(table.room.state.hostId, 'p1', 'skips players who are offline');
+});
