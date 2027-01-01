@@ -12,13 +12,15 @@
 ### *The Ultimate Offline Party Game*
 
 **Pass the phone. Find the imposter. Don't get voted out.**
+
+<img src="docs/screenshots/tv-votes.webp" alt="The TV display showing who voted for whom" width="800">
 </div>
 
 ---
 
 ## What is Imposter?
 
-Imposter is a thrilling social deduction game designed for a single device, perfect for groups of friends and family. Players secretly receive a role: either a **Civilian** who gets a secret word, or an **Imposter** who is left in the dark. The goal? Civilians must work together to identify and vote out the imposters, while the imposters must blend in and survive.
+Imposter is a thrilling social deduction game for playing in person, on one phone or many, perfect for groups of friends and family. Players secretly receive a role: either a **Civilian** who gets a secret word, or an **Imposter** who is left in the dark. The goal? Civilians must work together to identify and vote out the imposters, while the imposters must blend in and survive.
 
 There are two ways to play in person:
 
@@ -55,11 +57,25 @@ Clues are given out loud, so nobody types anything. Phones are for your secret c
 2. Everyone else scans the QR code, or opens the address and enters the four-letter code. 3 to 12 players.
 3. The host picks a mode and taps through the game: cards, clues, discussion, vote, votes revealed, verdict. Nothing is on a timer.
 
+<p align="center">
+  <img src="docs/screenshots/phone-home.webp" alt="Home screen with Party Room and Pass the Phone" width="24%">
+  <img src="docs/screenshots/phone-lobby.webp" alt="Lobby with a QR code and the game mode" width="24%">
+  <img src="docs/screenshots/phone-clue.webp" alt="The host's phone during a player's clue" width="24%">
+  <img src="docs/screenshots/phone-voting.webp" alt="Voting for a player" width="24%">
+</p>
+
 If someone's phone locks or reloads, they get their seat back. If the host drops off, anyone can take over.
 
 ### TV display (optional)
 
 Open the same address on a TV, or on a laptop you cast from, choose **Use this screen as the TV** and enter the room code. It shows whose clue it is, who has guessed or voted so far, who voted for whom, and whether the vote got it right. It never shows the word, a role or a vote before the host reveals them.
+
+| | |
+| --- | --- |
+| ![Lobby with a QR code and everyone who has joined](docs/screenshots/tv-lobby.webp) | ![Whose turn it is to give a clue](docs/screenshots/tv-clue.webp) |
+| **Join** by scanning the QR code | **Clues**, one player at a time |
+| ![Who has voted so far](docs/screenshots/tv-voting.webp) | ![The verdict on the player voted out](docs/screenshots/tv-verdict.webp) |
+| **Voting** progress, without giving votes away | **Verdict**: did the group get it right? |
 
 ### Modes
 
@@ -75,6 +91,11 @@ Open the same address on a TV, or on a laptop you cast from, choose **Use this s
 | An imposter | Being accused by fewer than half of the others | +3 |
 | An imposter | Picking the secret word | +2 |
 
+| | |
+| --- | --- |
+| ![Everyone is guessing the word](docs/screenshots/tv-guessing.webp) | ![Scores after a round, with what earned them](docs/screenshots/tv-scores.webp) |
+| **Guessing** the word | **Scores** after every round |
+
 ## Local Development Setup
 
 ### Prerequisites
@@ -86,10 +107,10 @@ Open the same address on a TV, or on a laptop you cast from, choose **Use this s
 
 ```bash
 # Clone the repository
-git clone https://github.com/kas021/IMPOSTER-GAME-APP-.git
+git clone https://github.com/AlexDev404/ImposterGameApp.git
 
 # Navigate to the project directory
-cd IMPOSTER-GAME-APP-
+cd ImposterGameApp
 
 # Install dependencies
 npm install
