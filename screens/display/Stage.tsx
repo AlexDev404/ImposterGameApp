@@ -3,6 +3,7 @@ import { Check, Maximize, Volume2, VolumeX } from 'lucide-react';
 import { cn } from 'cn';
 import type { PlayerView, RoomView } from '../../shared/protocol';
 import { MIN_PLAYERS } from '../../shared/rules';
+import { useIsFullscreen } from '../../hooks/useIsFullscreen';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
 import useLocalStorage from '../../hooks/useLocalStorage';
 import { useButtonClicks } from '../../hooks/useButtonClicks';
@@ -300,6 +301,7 @@ const Scene = ({ room, origin }: SceneProps & { origin: string }) => {
 const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => void }) => {
   const { room, live, ended } = useRoom({ code, token: null });
   const origin = useJoinOrigin();
+  const isFullscreen = useIsFullscreen();
   const [isSoundOn, setIsSoundOn] = useLocalStorage(LOCAL_STORAGE_KEYS.TV_SOUND, true);
   const isBlocked = useMusic(isSoundOn && room ? trackFor(room) : null);
   useButtonClicks(isSoundOn);
@@ -341,15 +343,12 @@ const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => 
             {isSoundOn && !isBlocked ? <Volume2 /> : <VolumeX />}
             {isSoundOn && isBlocked && 'Click for sound'}
           </Button>
-          {document.fullscreenEnabled && !document.fullscreenElement && (
+          {document.fullscreenEnabled && !isFullscreen && (
             <Button
               variant="ghost"
               size="icon"
               aria-label="Full screen"
-              onClick={event => {
-                event.currentTarget.hidden = true;
-                void document.documentElement.requestFullscreen();
-              }}
+              onClick={() => void document.documentElement.requestFullscreen()}
             >
               <Maximize />
             </Button>
