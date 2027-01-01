@@ -38,6 +38,11 @@ export interface RoomConfig {
   imposterCount: number;
   /** Number of words played in solo mode. Ignored in classic mode. */
   rounds: number;
+  /**
+   * Null to talk it out before an untimed vote. Otherwise the clues lead straight
+   * to a vote with this many seconds on the clock.
+   */
+  voteSeconds: number | null;
 }
 
 export interface PlayerView {
@@ -85,6 +90,8 @@ export interface SoloVerdict {
   word: string;
   /** One entry per player in the round, best round first. */
   entries: SoloEntry[];
+  /** Time ran out before every civilian had voted, so the accusations don't count. */
+  timedOut: boolean;
 }
 
 export type Verdict = ClassicVerdict | SoloVerdict;
@@ -92,6 +99,8 @@ export type Verdict = ClassicVerdict | SoloVerdict;
 export interface FinalView {
   /** Winning side in classic mode; null in solo mode or if the host ended the game early. */
   winner: 'civilians' | 'imposters' | null;
+  /** The imposters won because time ran out before every civilian had voted. */
+  timedOut: boolean;
   /** The word and the imposters of the last round. */
   word: string;
   imposterIds: string[];
@@ -130,6 +139,8 @@ export interface RoomView {
   /** Whose clue it is, or null once the floor is open. */
   speakerId: string | null;
   clueRound: number;
+  /** Milliseconds left to vote, or null if the clock isn't running. */
+  voteMsLeft: number | null;
   /** Who voted for whom. Only present once the host has revealed the votes. */
   votes: VoteView[] | null;
   verdict: Verdict | null;

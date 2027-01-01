@@ -278,3 +278,85 @@ test('hosting passes on when the host leaves or drops off', () => {
   table.room.removePlayer('p2');
   assert.equal(table.room.state.hostId, 'p1', 'skips players who are offline');
 });
+
+/** Goes through the clues to a 30 second vote. */
+const timedVote = (size: number, config = {}) => {
+  const table = started(size, { voteSeconds: 30, ...config });
+  table.advanceTo('discussion');
+  for (let i = 0; i < size; i++) table.room.nextSpeaker(table.room.state.step);
+  return table;
+};
+
+test('timed: the last clue leads straight to the vote, and the host cannot cut it short', () => {
+  const table = timedVote(4);
+  assert.equal(table.phase, 'voting');
+  table.time = 10_000;
+  assert.equal(table.view().voteMsLeft, 20_000);
+  table.next();
+  assert.equal(table.phase, 'voting');
+  table.room.expireVote();
+  assert.equal(table.phase, 'voting', 'not before time');
+
+  assert.equal(timedVote(4, { mode: 'solo' }).phase, 'guessing');
+});
+
+test('timed: the clock stops once everyone has voted', () => {
+  const table = timedVote(4);
+  for (const id of table.ids) table.room.castVote(id, 'skip');
+  assert.equal(table.view().voteMsLeft, null);
+  table.time = 60_000;
+  table.room.expireVote();
+  assert.equal(table.phase, 'voting');
+  table.next();
+  assert.equal(table.phase, 'votes');
+});
+
+test('timed: imposters win if a civilian has not voted in time', () => {
+  const table = timedVote(4);
+  const [imposter] = table.imposters;
+  const [a, b] = table.civilians;
+  table.vote({ [a]: imposter, [b]: imposter, [imposter]: a });
+  table.time = 30_000;
+  table.room.expireVote();
+  assert.equal(table.phase, 'gameover');
+  assert.equal(table.view().final!.winner, 'imposters');
+  assert.ok(table.view().final!.timedOut);
+
+  const solo = timedVote(4, { mode: 'solo' });
+  const [thief] = solo.imposters;
+  const [c, d] = solo.civilians;
+  solo.next();
+  solo.vote({ [c]: thief, [d]: thief });
+  solo.time = 30_000;
+  solo.room.expireVote();
+  const verdict = solo.view().verdict!;
+  assert.ok(verdict.mode === 'solo' && verdict.timedOut);
+  assert.deepEqual(verdict.entries.filter(e => e.points > 0).map(e => [e.playerId, e.points]), [[thief, 3]]);
+});
+
+test('timed: an imposter cannot win by not voting', () => {
+  const table = timedVote(4);
+  const [imposter] = table.imposters;
+  for (const id of table.civilians) table.room.castVote(id, imposter);
+  table.time = 30_000;
+  table.room.expireVote();
+  assert.equal(table.phase, 'votes');
+  table.next();
+  assert.equal(outcome(table), 'caught');
+});
+
+test('timed: someone leaving does not stall the clues or the clock', () => {
+  const clues = started(5, { voteSeconds: 30 });
+  clues.advanceTo('discussion');
+  for (let i = 0; i < 4; i++) clues.room.nextSpeaker(clues.room.state.step);
+  const last = clues.view().speakerId!;
+  clues.room.removePlayer(last);
+  assert.ok(['voting', 'gameover'].includes(clues.phase));
+
+  const vote = timedVote(5);
+  const [leaver, ...rest] = vote.civilians;
+  for (const id of [...rest, ...vote.imposters]) vote.room.castVote(id, 'skip');
+  assert.notEqual(vote.view().voteMsLeft, null);
+  vote.room.removePlayer(leaver);
+  assert.equal(vote.view().voteMsLeft, null);
+});

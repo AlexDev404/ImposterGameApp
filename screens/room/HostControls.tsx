@@ -48,13 +48,14 @@ const HostControls = ({ room, send, words }: HostControlsProps) => {
       return nextWhenDone('Start the clues', "Some players haven't seen their card", 'They can still look at it during the clues.');
     case 'discussion': {
       const toVote = isSolo ? 'Guess the word' : 'Open the vote';
+      const talks = room.config.voteSeconds === null;
       const upNext = findPlayer(room, room.turnOrder[room.turnOrder.indexOf(room.speakerId ?? '') + 1]);
       return room.speakerId ? (
         <div className="space-y-2">
           <Button size="xl" onClick={() => send({ type: 'nextSpeaker', step })}>
-            {upNext ? `Next: ${upNext.name}` : 'Open the floor'}
+            {upNext ? `Next: ${upNext.name}` : talks ? 'Open the floor' : toVote}
           </Button>
-          <Button size="xl" variant="secondary" onClick={advance}>{toVote}</Button>
+          {(upNext || talks) && <Button size="xl" variant="secondary" onClick={advance}>{toVote}</Button>}
         </div>
       ) : (
         <div className="space-y-2">
@@ -68,6 +69,8 @@ const HostControls = ({ room, send, words }: HostControlsProps) => {
     case 'guessing':
       return nextWhenDone('Open the vote', `${plural(total - done, 'player')} still guessing`, "An imposter who hasn't picked a word can't steal it.");
     case 'voting':
+      // The clock closes a timed vote, unless everyone is done before that.
+      if (room.voteMsLeft !== null) return <Button size="xl" disabled>Waiting for votes ({done}/{total})</Button>;
       return nextWhenDone('Reveal the votes', `${plural(total - done, 'player')} still to vote`, "Their vote won't count if you close the vote now.");
     case 'votes':
       return next(isSolo ? 'Unmask the imposter' : 'Reveal the verdict');

@@ -43,6 +43,8 @@ export interface RoomState {
   turnOrder: string[];
   speakerIndex: number | null;
   clueRound: number;
+  /** When a timed vote ends. Null if there is no timer, or everyone has voted. */
+  voteDeadline: number | null;
   verdict: Verdict | null;
   final: FinalView | null;
 }
@@ -57,14 +59,18 @@ export class Room {
   private words: string[] = [];
   private readonly usedWords = new Set<string>();
 
-  constructor(code: string, private readonly random: () => number = Math.random) {
+  constructor(
+    code: string,
+    private readonly random: () => number = Math.random,
+    private readonly now: () => number = Date.now,
+  ) {
     this.s = {
       code,
       hostId: '',
       players: [],
       phase: 'lobby',
       step: 0,
-      config: { mode: 'classic', imposterCount: 1, rounds: 5 },
+      config: { mode: 'classic', imposterCount: 1, rounds: 5, voteSeconds: null },
       round: 0,
       word: '',
       wordChoices: [],
@@ -72,6 +78,7 @@ export class Room {
       turnOrder: [],
       speakerIndex: null,
       clueRound: 1,
+      voteDeadline: null,
       verdict: null,
       final: null,
     };
@@ -158,6 +165,8 @@ export class Room {
   /** Moves to the next phase. Ignored if the host was looking at an older step. */
   advance(step: number): void {
     if (step !== this.s.step) return;
+    // Closing a timed vote early would dodge what happens when it runs out.
+    if (this.s.voteDeadline !== null) return;
     const solo = this.s.config.mode === 'solo';
     switch (this.s.phase) {
       case 'lobby':
@@ -165,7 +174,7 @@ export class Room {
       case 'reveal':
         return this.startClues();
       case 'discussion':
-        return this.enter(solo ? 'guessing' : 'voting');
+        return this.endClues();
       case 'guessing':
         return this.enter('voting');
       case 'voting':
@@ -191,7 +200,9 @@ export class Room {
   nextSpeaker(step: number): void {
     const { speakerIndex, turnOrder } = this.s;
     if (step !== this.s.step || this.s.phase !== 'discussion' || speakerIndex === null) return;
-    this.s.speakerIndex = speakerIndex + 1 < turnOrder.length ? speakerIndex + 1 : null;
+    const isLast = speakerIndex + 1 >= turnOrder.length;
+    if (isLast && this.s.config.voteSeconds !== null) return this.endClues();
+    this.s.speakerIndex = isLast ? null : speakerIndex + 1;
     this.s.step++;
   }
 
@@ -200,6 +211,18 @@ export class Room {
     this.s.clueRound++;
     this.s.speakerIndex = 0;
     this.s.step++;
+  }
+
+  /**
+   * A timed vote has run out. Imposters win if a civilian hasn't voted. One who
+   * didn't vote themselves gains nothing by it, or they'd never have to.
+   */
+  expireVote(): void {
+    const { phase, voteDeadline } = this.s;
+    if (phase !== 'voting' || voteDeadline === null || this.now() < voteDeadline) return;
+    if (this.active().every(p => p.vote !== null || p.role === 'Imposter')) return this.enter('votes');
+    if (this.s.config.mode === 'solo') this.settle(true);
+    else this.finish('imposters', true);
   }
 
   endGame(): void {
@@ -231,6 +254,7 @@ export class Room {
       throw new GameError('That player is not in this round.');
     }
     voter.vote = target;
+    this.stopClockIfAllVoted();
   }
 
   // --- Internals ------------------------------------------------------------
@@ -264,8 +288,18 @@ export class Room {
   }
 
   private enter(phase: Phase): void {
+    const { voteSeconds } = this.s.config;
     this.s.phase = phase;
+    this.s.voteDeadline = phase === 'voting' && voteSeconds !== null ? this.now() + voteSeconds * 1000 : null;
     this.s.step++;
+  }
+
+  private endClues(): void {
+    this.enter(this.s.config.mode === 'solo' ? 'guessing' : 'voting');
+  }
+
+  private stopClockIfAllVoted(): void {
+    if (this.active().every(p => p.vote !== null)) this.s.voteDeadline = null;
   }
 
   /** Deals a new word and new roles to everyone in the room. */
@@ -318,9 +352,9 @@ export class Room {
     this.enter('discussion');
   }
 
-  private settle(): void {
+  private settle(timedOut = false): void {
     if (this.s.config.mode === 'solo') {
-      const verdict = this.scoreSolo();
+      const verdict = this.scoreSolo(timedOut);
       for (const player of this.s.players) {
         player.score += verdict.entries.find(e => e.playerId === player.id)?.points ?? 0;
       }
@@ -361,15 +395,17 @@ export class Room {
   }
 
   /** See POINTS for what each reason means. */
-  private scoreSolo(): SoloVerdict {
+  private scoreSolo(timedOut: boolean): SoloVerdict {
     const players = this.participants();
     const imposterIds = players.filter(p => p.role === 'Imposter').map(p => p.id);
-    const sharpEyes = players.filter(p => p.vote !== null && imposterIds.includes(p.vote));
+    // Without a finished vote nobody is accused, so every imposter gets away.
+    const accusations = timedOut ? [] : players;
+    const sharpEyes = accusations.filter(p => p.vote !== null && imposterIds.includes(p.vote));
 
     const entries = players.map((player): SoloEntry => {
       const reasons: SoloEntry['reasons'] = [];
       const award = (reason: PointReason, points: number) => reasons.push({ reason, points });
-      const accusers = players.filter(p => p.vote === player.id).length;
+      const accusers = accusations.filter(p => p.vote === player.id).length;
 
       if (sharpEyes.includes(player)) {
         award('sharpEye', POINTS.sharpEye);
@@ -387,7 +423,7 @@ export class Room {
       return { playerId: player.id, points: reasons.reduce((sum, r) => sum + r.points, 0), reasons };
     });
     entries.sort((a, b) => b.points - a.points);
-    return { mode: 'solo', imposterIds, word: this.s.word, entries };
+    return { mode: 'solo', imposterIds, word: this.s.word, entries, timedOut };
   }
 
   /** Takes someone who left out of the round in progress. */
@@ -397,6 +433,7 @@ export class Room {
     const inPlay: Phase[] = ['reveal', 'discussion', 'guessing', 'voting'];
     if (!player.playing || !inPlay.includes(s.phase)) return;
 
+    const wasSpeaking = s.speakerIndex !== null;
     const index = s.turnOrder.indexOf(player.id);
     s.turnOrder = s.turnOrder.filter(id => id !== player.id);
     if (s.speakerIndex !== null && index >= 0) {
@@ -406,7 +443,10 @@ export class Room {
     for (const voter of s.players) {
       if (voter.vote === player.id) voter.vote = null;
     }
-    this.finishIfDecided();
+    if (this.finishIfDecided()) return;
+    if (s.phase === 'voting') this.stopClockIfAllVoted();
+    // The last one to give a clue walked out, and there's no talking it out.
+    if (s.phase === 'discussion' && wasSpeaking && s.speakerIndex === null && s.config.voteSeconds !== null) this.endClues();
   }
 
   /** Ends the game, or a free-for-all round, that no longer has anything to decide. */
@@ -423,10 +463,11 @@ export class Room {
     return true;
   }
 
-  private finish(winner: FinalView['winner']): void {
+  private finish(winner: FinalView['winner'], timedOut = false): void {
     const ranked = this.present().filter(p => p.playing).sort((a, b) => b.score - a.score);
     this.s.final = {
       winner,
+      timedOut,
       word: this.s.word,
       imposterIds: this.s.players.filter(p => p.playing && p.role === 'Imposter').map(p => p.id),
       standings: this.s.config.mode === 'solo'

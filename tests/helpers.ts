@@ -14,19 +14,20 @@ export const seeded = (seed: number) => () => {
 export class Table {
   readonly room: Room;
   readonly ids: string[];
+  time = 0;
 
   constructor(size: number, config: Partial<RoomConfig> = {}, seed = 1) {
-    this.room = new Room('TEST', seeded(seed));
+    this.room = new Room('TEST', seeded(seed), () => this.time);
     this.ids = Array.from({ length: size }, (_, i) => `p${i}`);
     for (const id of this.ids) {
       this.room.addPlayer(id, `Player ${id}`);
       this.room.setConnected(id, true);
     }
-    this.room.configure({ mode: 'classic', imposterCount: 1, rounds: 3, ...config });
+    this.room.configure({ mode: 'classic', imposterCount: 1, rounds: 3, voteSeconds: null, ...config });
   }
 
   view(id: string | null = null): RoomView {
-    return projectRoom(this.room.state, id, 0);
+    return projectRoom(this.room.state, id, 0, this.time);
   }
 
   get phase() {

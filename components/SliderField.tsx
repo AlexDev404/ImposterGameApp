@@ -5,10 +5,11 @@ interface SliderFieldProps {
   value: number;
   min: number;
   max: number;
+  step?: number;
   onChange: (value: number) => void;
 }
 
-const SliderField = ({ label, value, min, max, onChange }: SliderFieldProps) => (
+const SliderField = ({ label, value, min, max, step = 1, onChange }: SliderFieldProps) => (
   <div className="w-full">
     <div className="mb-3 flex items-center justify-between">
       <span className="text-lg font-semibold text-muted-foreground">{label}</span>
@@ -18,6 +19,7 @@ const SliderField = ({ label, value, min, max, onChange }: SliderFieldProps) => 
       aria-label={label}
       min={min}
       max={max}
+      step={step}
       value={[value]}
       disabled={min >= max}
       onValueChange={([next]) => onChange(next)}

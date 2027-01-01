@@ -2,6 +2,10 @@ export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 12;
 export const MIN_ROUNDS = 1;
 export const MAX_ROUNDS = 10;
+/** How long a timed vote can take. */
+export const MIN_VOTE_SECONDS = 10;
+export const MAX_VOTE_SECONDS = 90;
+export const DEFAULT_VOTE_SECONDS = 30;
 export const MAX_NAME_LENGTH = 14;
 export const MAX_WORD_LENGTH = 40;
 export const CODE_LENGTH = 4;

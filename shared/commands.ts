@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CODE_LENGTH, MAX_NAME_LENGTH, MAX_ROUNDS, MAX_WORD_LENGTH, MIN_ROUNDS } from './rules.ts';
+import { CODE_LENGTH, MAX_NAME_LENGTH, MAX_ROUNDS, MAX_VOTE_SECONDS, MAX_WORD_LENGTH, MIN_ROUNDS, MIN_VOTE_SECONDS } from './rules.ts';
 
 /** The write side of a party room: everything a browser can ask the server to do. */
 
@@ -30,6 +30,7 @@ export const commandSchema = z.discriminatedUnion('type', [
       mode: z.enum(['classic', 'solo']),
       imposterCount: z.number().int().min(1),
       rounds: z.number().int().min(MIN_ROUNDS).max(MAX_ROUNDS),
+      voteSeconds: z.number().int().min(MIN_VOTE_SECONDS).max(MAX_VOTE_SECONDS).nullable(),
     }),
   }),
   z.object({

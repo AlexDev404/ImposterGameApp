@@ -9,6 +9,8 @@ export class NotFoundError extends Error {}
 export class ForbiddenError extends Error {}
 
 const ROOM_GONE = "That room doesn't exist. Check the code, or start a new one.";
+/** Lets votes that were cast in the last moment arrive. */
+const VOTE_GRACE_MS = 500;
 const NOT_IN_ROOM = "You're no longer in this room.";
 
 /** One handler per command. They only ever change the room; they return nothing. */
@@ -122,6 +124,18 @@ export class PartyRooms {
 
   private publish(session: RoomSession): void {
     session.lastActive = Date.now();
+    this.scheduleVoteTimer(session);
     for (const wake of [...session.streams.keys()]) wake();
+  }
+
+  /** The room knows when a timed vote ends, but not when that moment has come. */
+  private scheduleVoteTimer(session: RoomSession): void {
+    clearTimeout(session.voteTimer);
+    const { voteDeadline } = session.room.state;
+    if (voteDeadline === null) return;
+    session.voteTimer = setTimeout(() => {
+      session.room.expireVote();
+      this.publish(session);
+    }, Math.max(0, voteDeadline - Date.now()) + VOTE_GRACE_MS);
   }
 }

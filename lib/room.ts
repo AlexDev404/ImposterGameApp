@@ -76,11 +76,11 @@ export const verdictText = (room: RoomView): { kicker: string; headline: string;
   if (verdict?.mode === 'solo') {
     const names = verdict.imposterIds.map(id => findPlayer(room, id)?.name ?? 'Someone who left');
     return {
-      kicker: 'Unmasked',
+      kicker: verdict.timedOut ? "Time's up" : 'Unmasked',
       headline: names.length === 1
         ? `${names[0]} was the imposter`
         : `${names.slice(0, -1).join(', ')} and ${names.at(-1)} were the imposters`,
-      detail: `The word was ${verdict.word}.`,
+      detail: `${verdict.timedOut ? "Not everyone voted in time, so nobody was accused. " : ''}The word was ${verdict.word}.`,
     };
   }
   const name = findPlayer(room, verdict?.ejectedId)?.name ?? 'They';

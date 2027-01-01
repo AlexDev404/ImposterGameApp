@@ -6,6 +6,7 @@ import type { RoomView } from '../../shared/protocol';
 import { POINTS } from '../../shared/rules';
 import { finalText, findPlayer, fitName, inRound, plural, verdictText } from '../../lib/room';
 import Avatar from '../../components/party/Avatar';
+import Countdown from '../../components/party/Countdown';
 import { RoundScores, Standings } from '../../components/party/Results';
 import VoteBoard from '../../components/party/VoteBoard';
 import { Button } from '@/components/ui/button';
@@ -94,12 +95,17 @@ export const Guessing = ({ room, send }: ActionPhaseProps) => {
 export const Voting = ({ room, send }: ActionPhaseProps) => {
   const you = room.you!;
   if (isOut(room)) {
-    return <div className="my-auto"><Heading title="You're out">The others are voting.</Heading></div>;
+    return <div className="my-auto"><Countdown room={room} className="text-6xl" /><Heading title="You're out">The others are voting.</Heading></div>;
   }
   const options = inRound(room).filter(p => p.id !== you.id);
   return (
     <div className="my-auto">
-      <Heading title="Who's the imposter?">You can change your mind until the host closes the vote.</Heading>
+      <Countdown room={room} className="text-6xl" />
+      <Heading title="Who's the imposter?">
+        {room.voteMsLeft === null
+          ? 'You can change your mind until the host closes the vote.'
+          : "Vote before time runs out, or the imposter wins."}
+      </Heading>
       <div className="grid grid-cols-2 gap-2">
         {options.map(player => {
           const isPicked = you.vote === player.id;
@@ -171,6 +177,7 @@ export const GameOver = ({ room }: PhaseProps) => {
   return (
     <div className="my-auto space-y-4">
       <Heading title={finalText(room)}>
+        {final.timedOut && 'Time ran out before everyone voted. '}
         The {config.mode === 'solo' && 'last '}word was <strong className="text-foreground">{final.word}</strong>.
       </Heading>
       {config.mode === 'solo' ? <Standings room={room} /> : (

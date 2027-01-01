@@ -1,7 +1,9 @@
 import { X } from 'lucide-react';
 import type { Command } from '../../shared/commands';
 import type { GameMode, RoomConfig, RoomView } from '../../shared/protocol';
-import { MAX_PLAYERS, MAX_ROUNDS, MIN_ROUNDS, maxImposters } from '../../shared/rules';
+import {
+  DEFAULT_VOTE_SECONDS, MAX_PLAYERS, MAX_ROUNDS, MAX_VOTE_SECONDS, MIN_ROUNDS, MIN_VOTE_SECONDS, maxImposters,
+} from '../../shared/rules';
 import type { Level } from '../../words';
 import { useJoinOrigin } from '../../hooks/useJoinOrigin';
 import { MODES, plural } from '../../lib/room';
@@ -9,6 +11,7 @@ import Avatar from '../../components/party/Avatar';
 import QrCode from '../../components/party/QrCode';
 import LevelField from '../../components/LevelField';
 import SliderField from '../../components/SliderField';
+import SwitchField from '../../components/SwitchField';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -82,6 +85,28 @@ const Lobby = ({ room, send, wordCount, levels, setLevels }: LobbyProps) => {
                   onChange={rounds => configure({ rounds })}
                 />
               )}
+              <div>
+                <SwitchField
+                  label="Talk it out before voting"
+                  checked={config.voteSeconds === null}
+                  onChange={talk => configure({ voteSeconds: talk ? null : DEFAULT_VOTE_SECONDS })}
+                />
+                {config.voteSeconds !== null && (
+                  <>
+                    <p className="mb-4 text-sm text-muted-foreground">
+                      Clues lead straight to a timed vote. If someone hasn't voted when time runs out, the imposter wins.
+                    </p>
+                    <SliderField
+                      label="Seconds to vote"
+                      value={config.voteSeconds}
+                      min={MIN_VOTE_SECONDS}
+                      max={MAX_VOTE_SECONDS}
+                      step={5}
+                      onChange={voteSeconds => configure({ voteSeconds })}
+                    />
+                  </>
+                )}
+              </div>
               <LevelField levels={levels} onChange={setLevels} />
               <p className="text-sm text-muted-foreground">
                 Words come from this phone's word pool ({plural(wordCount, 'word')}).

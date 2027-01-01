@@ -72,6 +72,8 @@ Clues are given out loud, so nobody types anything. Phones are for your secret c
 
 If someone's phone locks or reloads, they get their seat back. If the host drops off, anyone can take over.
 
+**No talking.** For a faster game, the host can turn off *Talk it out before voting* in the lobby. The clues then lead straight to a vote with a timer of 10 to 90 seconds. If a civilian hasn't voted when it runs out, the imposters win: the game in a team vote, or the round in a free-for-all, where they get away and accusations earn nothing. If only an imposter hasn't voted, the vote counts without them.
+
 ### TV display (optional)
 
 Open the same address on a TV, or on a laptop you cast from, choose **Use this screen as the TV** and enter the room code. It shows whose clue it is, who has guessed or voted so far, who voted for whom, and whether the vote got it right. It never shows the word, a role or a vote before the host reveals them.

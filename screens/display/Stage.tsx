@@ -8,6 +8,7 @@ import { useRoom } from '../../hooks/useRoom';
 import { MODES, finalText, findPlayer, fitName, inRound, plural, progress, verdictText, voteRows } from '../../lib/room';
 import Confetti from '../../components/Confetti';
 import Avatar from '../../components/party/Avatar';
+import Countdown from '../../components/party/Countdown';
 import PlayerChip from '../../components/party/PlayerChip';
 import QrCode from '../../components/party/QrCode';
 import { RoundScores, Standings } from '../../components/party/Results';
@@ -59,6 +60,7 @@ const Waiting = ({ room, title, hint, doneLabel }: SceneProps & { title: string;
   const { players, done, total } = progress(room);
   return (
     <div className="flex h-full flex-col items-center justify-center gap-6">
+      <Countdown room={room} className="-mb-4 text-8xl leading-none" />
       <Title title={title}>{hint}</Title>
       <ul className="flex flex-wrap justify-center gap-3">
         {players.map(player => (
@@ -142,10 +144,11 @@ const Verdict = ({ room }: SceneProps) => {
   const { verdict } = room;
   const { kicker, headline, detail } = verdictText(room);
   const isSolo = verdict?.mode === 'solo';
-  const isGood = isSolo || verdict?.outcome === 'caught';
+  const isGood = isSolo ? !verdict.timedOut : verdict?.outcome === 'caught';
   const unmasked = isSolo ? verdict.imposterIds : verdict?.ejectedId ? [verdict.ejectedId] : [];
   const rows = voteRows(room).filter(row => unmasked.includes(row.target ?? ''));
   const voters = rows.flatMap(row => row.voters);
+  const timedOut = isSolo && verdict.timedOut;
 
   return (
     <div className="flex h-full flex-col items-center justify-center gap-5">
@@ -156,11 +159,11 @@ const Verdict = ({ room }: SceneProps) => {
       <div className="flex gap-10">
         {unmasked.map(id => {
           const player = findPlayer(room, id);
-          return player && <Avatar key={id} player={player} unmask={isGood ? 'Imposter' : 'Civilian'} className="size-44" />;
+          return player && <Avatar key={id} player={player} unmask={isSolo || isGood ? 'Imposter' : 'Civilian'} className="size-44" />;
         })}
       </div>
       <Title title={headline}>{detail}</Title>
-      {unmasked.length > 0 && (
+      {unmasked.length > 0 && !timedOut && (
         <div className="flex flex-wrap items-center justify-center gap-2 text-lg">
           <span className="text-muted-foreground">
             {voters.length === 0 ? 'Nobody saw it coming.' : isSolo ? 'Spotted by' : 'Voted out by'}
@@ -188,6 +191,7 @@ const GameOver = ({ room }: SceneProps) => {
     <div className="flex h-full flex-col items-center justify-center gap-6">
       <Confetti />
       <Title title={finalText(room)}>
+        {final.timedOut && 'Time ran out before everyone voted. '}
         The {config.mode === 'solo' && 'last '}word was <strong className="text-foreground">{final.word}</strong>.
       </Title>
       {config.mode === 'solo' ? <div className="w-full max-w-[52rem]"><Standings room={room} /></div> : (
@@ -219,7 +223,9 @@ const Scene = ({ room, origin }: SceneProps & { origin: string }) => {
     case 'guessing':
       return <Waiting room={room} title="Everyone is guessing the word" hint="The first to tap it scores extra. Who's taking too long?" doneLabel="Picked" />;
     case 'voting':
-      return <Waiting room={room} title="Who's the imposter?" hint="Vote on your phone. Nobody sees who you picked until the vote closes." doneLabel="Voted" />;
+      return <Waiting room={room} title="Who's the imposter?" hint={room.voteMsLeft === null
+        ? 'Vote on your phone. Nobody sees who you picked until the vote closes.'
+        : 'Vote on your phone before time runs out, or the imposter wins.'} doneLabel="Voted" />;
     case 'votes':
       return <Votes key={room.step} room={room} />;
     case 'verdict':

@@ -16,7 +16,7 @@ const isDone = (player: Player, phase: Phase): boolean => {
  * Read model: what one viewer may see of a room. Pass null for a TV display.
  * This is the only place secrets are filtered, so nothing else may send state out.
  */
-export const projectRoom = (state: Readonly<RoomState>, viewerId: string | null, displays: number): RoomView => {
+export const projectRoom = (state: Readonly<RoomState>, viewerId: string | null, displays: number, now = Date.now()): RoomView => {
   const { phase, turnOrder } = state;
   const votesShown = VOTES_SHOWN.has(phase);
   const viewer = state.players.find(p => p.id === viewerId && !p.gone);
@@ -50,6 +50,7 @@ export const projectRoom = (state: Readonly<RoomState>, viewerId: string | null,
       ? turnOrder[state.speakerIndex] ?? null
       : null,
     clueRound: state.clueRound,
+    voteMsLeft: state.voteDeadline === null ? null : Math.max(0, state.voteDeadline - now),
     votes: votesShown
       ? state.players.filter(p => turnOrder.includes(p.id)).map(p => ({ voterId: p.id, target: p.vote }))
       : null,
