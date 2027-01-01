@@ -247,8 +247,6 @@ const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => 
 
   return (
     <div className="flex h-full w-full flex-col px-5 py-2">
-      {/* Calms the backdrop down so that text reads from across the room. */}
-      <div className="fixed inset-0 -z-10 bg-background/75" />
       <header className="flex h-10 shrink-0 items-center justify-between text-lg">
         <p className="font-bold">
           {MODES[room.config.mode].name}

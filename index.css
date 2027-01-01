@@ -3,90 +3,113 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Themes. The active one is set as data-theme on <html>, see themes.ts. */
+/*
+ * Themes. The active one is set as data-theme on <html>, see themes.ts.
+ * The background fades into --background-end; flat themes repeat --background.
+ * Each only picks its key colors; the rest is mixed from those further down.
+ */
 :root,
-[data-theme="classic"] {
-  --background: #1e1b4b;
-  --backdrop: linear-gradient(135deg, #312e81, #7e22ce, #06b6d4);
-  --foreground: #ffffff;
-  --card: rgb(0 0 0 / 0.25);
-  --popover: #27235c;
-  --primary: #0e7490;
+[data-theme="dark"] {
+  --background: #17181c;
+  --background-end: #17181c;
+  --foreground: #f3f4f6;
+  --card: #23252b;
+  --primary: #3f5fe8;
   --primary-foreground: #ffffff;
-  --secondary: rgb(255 255 255 / 0.12);
-  --muted: rgb(255 255 255 / 0.14);
-  --muted-foreground: rgb(255 255 255 / 0.8);
-  --accent: rgb(255 255 255 / 0.2);
-  --highlight: #67e8f9;
-  --glow: rgb(34 211 238 / 0.7);
-  --destructive: #dc2626;
-  --imposter: #ff6b6b;
-  --border: rgb(255 255 255 / 0.18);
-  --input: rgb(255 255 255 / 0.25);
-  --confetti-color-0: #06b6d4;
-  --confetti-color-1: #4f46e5;
-  --confetti-color-2: #a855f7;
-  --confetti-color-3: #60a5fa;
-  --confetti-color-4: #8b5cf6;
+  --highlight: #a9baff;
+  --imposter: #ff7b7b;
 }
 
-[data-theme="terminal"] {
-  --background: #0a0014;
-  --backdrop: linear-gradient(135deg, #000000, #3730a3, #86198f);
-  --popover: #1a0a2b;
-  --primary: #a21caf;
-  --highlight: #f0abfc;
-  --glow: rgb(217 70 239 / 0.7);
-  --confetti-color-0: #d946ef;
-  --confetti-color-2: #ec4899;
+[data-theme="light"] {
+  --background: #f3f4f6;
+  --background-end: #f3f4f6;
+  --foreground: #17181c;
+  --card: #ffffff;
+  --primary: #2b4bdb;
+  --primary-foreground: #ffffff;
+  --highlight: #2b4bdb;
+  --imposter: #c2201f;
+}
+
+[data-theme="midnight"] {
+  --background: #0e1a33;
+  --background-end: #2a2158;
+  --foreground: #f4f1e8;
+  --card: #1a2a4d;
+  --primary: #ffc53d;
+  --primary-foreground: #1a1405;
+  --highlight: #ffc53d;
+  --imposter: #ff8a80;
 }
 
 [data-theme="forest"] {
-  --background: #1c1917;
-  --backdrop: linear-gradient(135deg, #0f172a, #14532d, #0c4a6e);
-  --foreground: #f1f5f9;
-  --popover: #14281c;
-  --primary: #15803d;
-  --muted-foreground: rgb(241 245 249 / 0.8);
-  --highlight: #86efac;
-  --glow: rgb(22 163 74 / 0.7);
-  --confetti-color-0: #22c55e;
-  --confetti-color-1: #f59e0b;
-  --confetti-color-2: #84cc16;
-  --confetti-color-3: #10b981;
-  --confetti-color-4: #eab308;
+  --background: #11251b;
+  --background-end: #123a3a;
+  --foreground: #eef5ea;
+  --card: #1c3729;
+  --primary: #b4e065;
+  --primary-foreground: #14210a;
+  --highlight: #b4e065;
+  --imposter: #ff9280;
 }
 
-[data-theme="daylight"] {
-  --background: #f8fafc;
-  --backdrop: linear-gradient(135deg, #e0f2fe, #dbeafe, #e0e7ff);
-  --foreground: #0f172a;
-  --card: rgb(255 255 255 / 0.6);
-  --popover: #ffffff;
-  --primary: #1d4ed8;
-  --secondary: rgb(15 23 42 / 0.07);
-  --muted: rgb(15 23 42 / 0.1);
-  --muted-foreground: rgb(15 23 42 / 0.75);
-  --accent: rgb(15 23 42 / 0.1);
-  --highlight: #1d4ed8;
-  --glow: rgb(59 130 246 / 0.4);
-  --imposter: #c81e1e;
-  --border: rgb(15 23 42 / 0.15);
-  --input: rgb(15 23 42 / 0.25);
-  --confetti-color-0: #3b82f6;
-  --confetti-color-1: #ef4444;
-  --confetti-color-2: #f97316;
-  --confetti-color-3: #14b8a6;
-  --confetti-color-4: #eab308;
+[data-theme="terminal"] {
+  --background: #090c09;
+  --background-end: #090c09;
+  --foreground: #d3f5dc;
+  --card: #131a14;
+  --primary: #3ddc74;
+  --primary-foreground: #04140a;
+  --highlight: #3ddc74;
+  --imposter: #ff7a6b;
+}
+
+[data-theme="sunset"] {
+  --background: #2b1238;
+  --background-end: #7d2b3c;
+  --foreground: #fff1e6;
+  --card: #421b48;
+  --primary: #ff9d5c;
+  --primary-foreground: #2b1105;
+  --highlight: #ffb27d;
+  --imposter: #ff9a9a;
+}
+
+[data-theme="bubblegum"] {
+  --background: #ffdce9;
+  --background-end: #ffe2cf;
+  --foreground: #47102d;
+  --card: #fff4f8;
+  --primary: #b9175a;
+  --primary-foreground: #ffffff;
+  --highlight: #a81250;
+  --imposter: #b3261e;
+}
+
+:root,
+[data-theme] {
+  --popover: var(--card);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary: color-mix(in srgb, var(--foreground) 10%, var(--card));
+  --secondary-foreground: var(--foreground);
+  --muted: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --muted-foreground: color-mix(in srgb, var(--foreground) 76%, var(--background));
+  --accent: color-mix(in srgb, var(--foreground) 16%, transparent);
+  --accent-foreground: var(--foreground);
+  --destructive: #c92a2a;
+  --border: color-mix(in srgb, var(--foreground) 14%, transparent);
+  --input: color-mix(in srgb, var(--foreground) 32%, transparent);
+  --ring: var(--highlight);
 }
 
 :root {
   --radius: 0.75rem;
-  --card-foreground: var(--foreground);
-  --popover-foreground: var(--foreground);
-  --secondary-foreground: var(--foreground);
-  --accent-foreground: var(--foreground);
-  --ring: var(--highlight);
+  --confetti-color-0: #f87171;
+  --confetti-color-1: #38bdf8;
+  --confetti-color-2: #facc15;
+  --confetti-color-3: #4ade80;
+  --confetti-color-4: #c084fc;
 }
 
 @theme inline {
@@ -116,7 +139,7 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   --animate-title: title-bounce 2s infinite;
-  --animate-backdrop: backdrop-drift 15s ease infinite;
+  --animate-drift: drift 24s linear infinite;
   --animate-pop: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
   --animate-unmask: unmask 1s 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) both;
 
@@ -124,9 +147,8 @@
     0%, 100% { transform: translateY(-5%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
     50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
   }
-  @keyframes backdrop-drift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
+  @keyframes drift {
+    to { transform: translate(-96px, -96px); } /* One pattern tile, so it loops seamlessly. */
   }
   @keyframes pop {
     from { opacity: 0; transform: scale(0.4); }
@@ -151,6 +173,15 @@
   button:not(:disabled) {
     cursor: pointer;
   }
+}
+
+html[data-theme="terminal"] body {
+  @apply font-mono;
+}
+
+@utility bg-backdrop {
+  background-color: var(--background);
+  background-image: linear-gradient(in oklab 170deg, var(--background) 15%, var(--background-end));
 }
 
 @media (prefers-reduced-motion: reduce) {

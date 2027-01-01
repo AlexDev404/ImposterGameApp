@@ -32,7 +32,7 @@ export const INITIAL_WORDS: string[] = [
 ];
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: Theme.Classic,
+  theme: Theme.System,
   backgroundAnimation: true,
   soundEffects: true,
   hapticFeedback: true,

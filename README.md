@@ -40,7 +40,12 @@ The iOS app has been sent for review to Apple! The app works amazingly on the ph
 * **Flexible Player Count:** Works with groups of 3-12 players.
 * **Clean, Modern Interface:** Beautiful design optimized for mobile.
 * **Quick Setup:** Start a game in seconds with customizable settings.
+* **Themes:** Light, Dark or matching your device, plus Midnight, Forest, Sunset, Terminal and Bubblegum.
 * **Strategic Gameplay:** Bluffing, deduction, and social interaction at its best.
+
+<p align="center">
+  <img src="docs/screenshots/themes.webp" alt="The home screen in each theme" width="100%">
+</p>
 
 ## How to Play (Pass the Phone)
 

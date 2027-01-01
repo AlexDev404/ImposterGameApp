@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Screen, Settings, Theme } from '../types';
 import { themes } from '../themes';
 import ConfirmButton from '../components/ConfirmButton';
@@ -14,7 +15,25 @@ interface SettingsScreenProps {
   onClearWords: () => void;
 }
 
-const THEME_ORDER = [Theme.Codex, Theme.Classic, Theme.Forest, Theme.Daylight];
+const THEME_ORDER = [Theme.Light, Theme.Dark, Theme.Midnight, Theme.Forest, Theme.Sunset, Theme.Terminal, Theme.Bubblegum] as const;
+
+/** A miniature of the theme: data-theme makes it use that theme's own colors. */
+const Swatch = ({ slug }: { slug: string }) => (
+  <span data-theme={slug} className="flex h-14 flex-col justify-end gap-1.5 bg-backdrop p-1.5">
+    <span className="h-1.5 w-3/4 rounded-full bg-foreground" />
+    <span className="h-3.5 rounded-sm bg-primary" />
+  </span>
+);
+
+const ThemeOption = ({ theme, name, children }: { theme: Theme; name: string; children: ReactNode }) => (
+  <ToggleGroupItem
+    value={String(theme)}
+    className="h-auto flex-col items-stretch gap-1.5 border-2 border-transparent p-1 text-xs tracking-tight data-[state=on]:border-highlight [&>span:first-child]:border"
+  >
+    {children}
+    <span>{name}</span>
+  </ToggleGroupItem>
+);
 
 const SettingsScreen = ({ settings, setSettings, onNavigate, onVibrate, onClearWords }: SettingsScreenProps) => {
   const change = (changes: Partial<Settings>) => {
@@ -25,32 +44,29 @@ const SettingsScreen = ({ settings, setSettings, onNavigate, onVibrate, onClearW
   return (
     <div className="mx-auto flex h-full w-full max-w-sm flex-col">
       <ScreenHeader title="Settings" onBack={() => { onVibrate(); onNavigate(Screen.Home); }} />
-      <div className="flex grow flex-col justify-center gap-8">
+      <div className="-mx-4 flex min-h-0 grow flex-col overflow-y-auto px-4 py-4">
+        <div className="my-auto space-y-6">
         <Card>
           <CardContent>
-            <h2 className="mb-3 text-lg">Color Theme</h2>
+            <h2 className="mb-3 text-lg">Theme</h2>
             <ToggleGroup
               type="single"
-              spacing={3}
-              aria-label="Color theme"
-              className="grid w-full grid-cols-2"
+              spacing={1}
+              aria-label="Theme"
+              className="grid w-full grid-cols-4"
               value={String(settings.theme)}
               onValueChange={value => value && change({ theme: Number(value) as Theme })}
             >
+              <ThemeOption theme={Theme.System} name="System">
+                <span className="grid grid-cols-2 overflow-hidden rounded-md">
+                  <Swatch slug={themes[Theme.Light].slug} />
+                  <Swatch slug={themes[Theme.Dark].slug} />
+                </span>
+              </ThemeOption>
               {THEME_ORDER.map(theme => (
-                <ToggleGroupItem
-                  key={theme}
-                  value={String(theme)}
-                  className="h-auto flex-col border-2 border-transparent p-2 data-[state=on]:border-highlight"
-                >
-                  {/* data-theme on the swatch makes it show that theme's own colors. */}
-                  <span
-                    data-theme={themes[theme].slug}
-                    className="h-16 w-full rounded-md"
-                    style={{ backgroundImage: 'var(--backdrop)' }}
-                  />
-                  {themes[theme].name}
-                </ToggleGroupItem>
+                <ThemeOption key={theme} theme={theme} name={themes[theme].name}>
+                  <span className="overflow-hidden rounded-md"><Swatch slug={themes[theme].slug} /></span>
+                </ThemeOption>
               ))}
             </ToggleGroup>
             <hr className="my-4" />
@@ -76,6 +92,7 @@ const SettingsScreen = ({ settings, setSettings, onNavigate, onVibrate, onClearW
         >
           Clear Word Pool
         </ConfirmButton>
+        </div>
       </div>
     </div>
   );

@@ -16,10 +16,7 @@ const HomeScreen = ({ onNavigate, onVibrate }: HomeScreenProps) => {
   return (
     <div className="mx-auto flex h-full w-full max-w-sm flex-col text-center">
       <div className="flex grow flex-col items-center justify-center">
-        <h1
-          className="animate-title text-7xl font-extrabold tracking-tighter sm:text-8xl"
-          style={{ textShadow: '0 0 25px var(--glow)' }}
-        >
+        <h1 className="animate-title text-7xl font-extrabold tracking-tighter sm:text-8xl">
           Imposter
         </h1>
         <p className="mt-2 text-xl text-muted-foreground">Somebody doesn't know the word.</p>

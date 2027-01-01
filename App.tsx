@@ -1,9 +1,9 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { Screen, Settings, GameState, GameHistoryEntry } from './types';
 import useLocalStorage from './hooks/useLocalStorage';
+import { useTheme } from './hooks/useTheme';
 import { LOCAL_STORAGE_KEYS, INITIAL_WORDS, DEFAULT_SETTINGS, MAX_HISTORY_SIZE } from './constants';
-import { themes } from './themes';
 import { pickImposters } from './shared/rules';
 import type { Seat } from './lib/api';
 import { clearSeat, loadSeat, saveSeat } from './lib/seat';
@@ -43,13 +43,7 @@ const App: React.FC = () => {
   const [gameHistory, setGameHistory] = useLocalStorage<GameHistoryEntry[]>(LOCAL_STORAGE_KEYS.GAME_HISTORY, []);
   const [gameState, setGameState] = useState<GameState | null>(null);
 
-  // Apply the theme to the root element; index.css does the rest
-  useEffect(() => {
-    const theme = themes[settings.theme] ?? themes[DEFAULT_SETTINGS.theme];
-    const root = document.documentElement;
-    root.dataset.theme = theme.slug;
-    root.classList.toggle('dark', theme.dark);
-  }, [settings.theme]);
+  useTheme(settings.theme);
 
   const navigate = (newScreen: Screen) => {
     setScreen(newScreen);
