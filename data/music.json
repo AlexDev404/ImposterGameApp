@@ -3,7 +3,7 @@
   "cards": {"song": "Futuristic Music", "artist": "The_Mountain", "seconds": 57.6, "beats": 96, "volume": 0.35},
   "talk": {"song": "Chill Lounge", "artist": "The_Mountain", "seconds": 34.909093, "beats": 64, "volume": 0.3},
   "talk2": {"song": "Upbeat Electronic", "artist": "AtlasAudio", "seconds": 59.076916, "beats": 128, "volume": 0.3},
-  "guess": {"song": "Arcade Game", "artist": "AtlasAudio", "seconds": 48.695646, "beats": 112, "volume": 0.45},
+  "guess": {"song": "Documentary", "artist": "The_Mountain", "seconds": 40.677982, "beats": 80, "volume": 0.35},
   "quiz": {"song": "Game Show", "artist": "Kulakovka", "seconds": 62.608707, "beats": 96, "volume": 0.4},
   "vote": {"song": "Game Game Music", "artist": "iep", "seconds": 56.888889, "beats": 128, "volume": 0.45},
   "win": {"song": "Game Music", "artist": "The_Mountain", "seconds": 40.69229, "beats": 80, "volume": 0.5},
