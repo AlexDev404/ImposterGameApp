@@ -2,26 +2,23 @@ import type { RoomView } from '../shared/protocol';
 import { progress } from './room';
 import type { Sound } from './sounds';
 
-export type Track = 'lobby' | 'cards' | 'talk' | 'talk2' | 'guess' | 'quiz' | 'vote' | 'win' | 'lose';
+export type Track = 'lobby' | 'talk' | 'quiz';
 
-/** What the TV plays right now. Neighboring phases share a track, so that the music isn't forever starting over. */
+/** What the TV plays right now. The lobby's song returns once the talking is over. */
 export const trackFor = (room: RoomView): Track => {
-  const { phase, config } = room;
-  // Talking takes the longest, so every other round sounds different.
-  const talk = room.round % 2 === 0 ? 'talk2' : 'talk';
-  switch (phase) {
-    case 'lobby': return 'lobby';
-    case 'reveal': return config.mode === 'quiz' ? 'quiz' : 'cards';
-    case 'discussion': return talk;
-    case 'guessing': return 'guess';
+  switch (room.phase) {
+    case 'reveal': return room.config.mode === 'quiz' ? 'quiz' : 'talk';
+    case 'discussion': return 'talk';
     case 'hint':
     case 'question':
     case 'answer': return 'quiz';
+    case 'lobby':
+    case 'guessing':
     case 'voting':
-    case 'votes': return 'vote';
+    case 'votes':
     case 'verdict':
     case 'scores':
-    case 'gameover': return wentWell(room) ? 'win' : 'lose';
+    case 'gameover': return 'lobby';
   }
 };
 

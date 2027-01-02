@@ -1,11 +1,5 @@
 {
-  "lobby": {"song": "Upbeat Electronic", "artist": "AtlasAudio", "seconds": 59.076916, "beats": 128, "volume": 0.18},
-  "cards": {"song": "Futuristic Music", "artist": "The_Mountain", "seconds": 57.6, "beats": 96, "volume": 0.18},
-  "talk": {"song": "Chill Lounge", "artist": "The_Mountain", "seconds": 34.909093, "beats": 64, "volume": 0.14},
-  "talk2": {"song": "80s Electronic", "artist": "The_Mountain", "seconds": 31.996417, "beats": 64, "volume": 0.14},
-  "guess": {"song": "Documentary", "artist": "The_Mountain", "seconds": 40.677982, "beats": 80, "volume": 0.16},
-  "quiz": {"song": "Game Show", "artist": "Kulakovka", "seconds": 62.608707, "beats": 96, "volume": 0.16},
-  "vote": {"song": "Game Game Music", "artist": "vaitsez", "seconds": 53.333333, "beats": 80, "volume": 0.18},
-  "win": {"song": "Beautiful Background", "artist": "The_Mountain", "seconds": 42.0, "beats": 84, "volume": 0.2},
-  "lose": {"song": "80s Music", "artist": "The_Mountain", "seconds": 43.636372, "beats": 80, "volume": 0.18}
+  "lobby": {"song": "Game Game Music", "artist": "kulishov", "seconds": 59.076916, "beats": 128, "volume": 0.25},
+  "talk": {"song": "Retro Game", "artist": "The_Mountain", "seconds": 52.363628, "beats": 96, "volume": 0.18},
+  "quiz": {"song": "Game Show", "artist": "Kulakovka", "seconds": 62.608707, "beats": 96, "volume": 0.16}
 }
