@@ -1,5 +1,5 @@
 /** Short sound effects, in public/sounds. */
-const VOLUMES = { click: 0.5, join: 0.6, done: 0.35, reveal: 0.5, success: 0.5, victory: 0.7 };
+const VOLUMES = { click: 0.5, join: 0.3, done: 0.2, reveal: 0.25, success: 0.25, victory: 0.35 };
 export type Sound = keyof typeof VOLUMES;
 
 /** A sound that is later than this is worse than none. */
