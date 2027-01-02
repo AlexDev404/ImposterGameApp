@@ -2,6 +2,15 @@
 const VOLUMES = { click: 0.5, join: 0.3, done: 0.2, reveal: 0.25, success: 0.25, victory: 0.35 };
 export type Sound = keyof typeof VOLUMES;
 
+/** What a volume slider means: halfway leaves a sound as it is, and all the way up is some 8 dB louder. */
+export const gainFor = (percent: number): number => (percent / 50) ** 1.3;
+
+let effectsGain = 1;
+export const setEffectsVolume = (percent: number): void => { effectsGain = gainFor(percent); };
+
+/** Plays a sound, higher than it was recorded if `rate` is above 1. */
+export type PlaySound = (sound: Sound, rate?: number) => void;
+
 /** A sound that is later than this is worse than none. */
 const MAX_DELAY_MS = 400;
 
@@ -27,7 +36,7 @@ export const loadAllSounds = (): void => {
   for (const sound of Object.keys(VOLUMES) as Sound[]) void loadSound(sound).catch(() => {});
 };
 
-export const playSound = async (sound: Sound): Promise<void> => {
+export const playSound = async (sound: Sound, rate = 1): Promise<void> => {
   if (!window.AudioContext) return;
   const askedAt = performance.now();
   try {
@@ -42,8 +51,9 @@ export const playSound = async (sound: Sound): Promise<void> => {
     if (performance.now() - askedAt > MAX_DELAY_MS) return;
     const source = context.createBufferSource();
     source.buffer = buffer;
+    source.playbackRate.value = rate;
     const gain = context.createGain();
-    gain.gain.value = VOLUMES[sound];
+    gain.gain.value = VOLUMES[sound] * effectsGain;
     source.connect(gain).connect(context.destination);
     source.start();
   } catch {

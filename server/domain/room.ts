@@ -1,9 +1,9 @@
 import type {
   ClassicVerdict, FinalView, Phase, PointReason, Role, RoomConfig, SoloEntry, SoloVerdict, Verdict,
-  VoteTarget,
+  Volume, VoteTarget,
 } from '../../shared/protocol.ts';
 import {
-  HINT_SECONDS, MAX_PLAYERS, MAX_QUESTIONS, MIN_PLAYERS, MIN_QUESTIONS, MIN_WORDS_SOLO, POINTS, QUIZ_VOTE_POINTS, WORD_CHOICES,
+  DEFAULT_VOLUME, HINT_SECONDS, MAX_PLAYERS, MAX_QUESTIONS, MIN_PLAYERS, MIN_QUESTIONS, MIN_WORDS_SOLO, POINTS, QUIZ_VOTE_POINTS, WORD_CHOICES,
   maxImposters, pickDudCount, pickImposters, shuffle,
 } from '../../shared/rules.ts';
 import { QUESTIONS, type Question } from './questions.ts';
@@ -41,6 +41,7 @@ export interface RoomState {
   phase: Phase;
   step: number;
   config: RoomConfig;
+  volume: Volume;
   round: number;
   word: string;
   wordChoices: string[];
@@ -92,6 +93,7 @@ export class Room {
       phase: 'lobby',
       step: 0,
       config: { mode: 'classic', imposterCount: 1, rounds: 5, voteSeconds: null, questionSeconds: 30, questionLevels: ['medium', 'hard'], questionCategories: [] },
+      volume: DEFAULT_VOLUME,
       round: 0,
       word: '',
       wordChoices: [],
@@ -169,6 +171,11 @@ export class Room {
       config.rounds = Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, config.rounds | 1)); // Odd, see QUIZ_VOTE_POINTS.
     }
     this.s.config = { ...config, imposterCount: Math.min(config.imposterCount, maxImposters(MAX_PLAYERS)) };
+  }
+
+  /** At any time, and by the TV too. */
+  setVolume(volume: Volume): void {
+    this.s.volume = volume;
   }
 
   start(words: string[]): void {

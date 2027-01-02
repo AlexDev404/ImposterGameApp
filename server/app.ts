@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { streamSSE } from 'hono/streaming';
 import type { ZodType } from 'zod';
-import { codeSchema, commandSchema, nameSchema } from '../shared/commands.ts';
+import { codeSchema, commandSchema, nameSchema, volumeSchema } from '../shared/commands.ts';
 import { ForbiddenError, NotFoundError, PartyRooms } from './application/partyRooms.ts';
 import { GameError } from './domain/room.ts';
 import { RoomStore } from './infrastructure/roomStore.ts';
@@ -50,6 +50,11 @@ export const createApp = (rooms = new PartyRooms(new RoomStore())) =>
     .post('/api/rooms/:code/commands', validate('param', codeSchema), validate('json', commandSchema), c => {
       const token = c.req.header('Authorization')?.replace(/^Bearer /, '') ?? '';
       rooms.execute(c.req.valid('param').code, token, c.req.valid('json'));
+      return c.body(null, 204);
+    })
+    // The TV has no seat and so no token. Anyone with the code may open a TV, and so may turn it down.
+    .put('/api/rooms/:code/volume', validate('param', codeSchema), validate('json', volumeSchema), c => {
+      rooms.setVolume(c.req.valid('param').code, c.req.valid('json'));
       return c.body(null, 204);
     })
 

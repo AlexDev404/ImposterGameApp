@@ -1,5 +1,6 @@
 import LOOPS from '../data/music.json';
 import { setBeat } from './beat';
+import { gainFor } from './sounds';
 import type { Track } from './music';
 
 const FADE_SECONDS = 0.8;
@@ -9,9 +10,18 @@ const LEAD_SECONDS = 0.25;
 /** Plays one looping track at a time, fading from one to the next. */
 export class MusicPlayer {
   private context = new AudioContext();
+  private output = new GainNode(this.context);
   private files = new Map<Track, Promise<ArrayBuffer>>();
   private playing: { track: Track; source: AudioBufferSourceNode; gain: GainNode; startedAt: number } | null = null;
   private wanted: Track | null = null;
+
+  constructor() {
+    this.output.connect(this.context.destination);
+  }
+
+  setVolume(percent: number): void {
+    this.output.gain.setTargetAtTime(gainFor(percent), this.context.currentTime, 0.03); // Gradually, or it crackles.
+  }
 
   /** Browsers stay silent until someone has clicked or pressed a key on the page. */
   get isBlocked(): boolean {
@@ -78,7 +88,7 @@ export class MusicPlayer {
     const gain = this.context.createGain();
     gain.gain.setValueAtTime(0, currentTime);
     gain.gain.linearRampToValueAtTime(LOOPS[track].volume, currentTime + FADE_SECONDS / 2);
-    source.connect(gain).connect(this.context.destination);
+    source.connect(gain).connect(this.output);
     source.start(0, LEAD_SECONDS);
     this.playing = { track, source, gain, startedAt: currentTime };
     this.shareBeat();

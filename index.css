@@ -140,6 +140,7 @@
 
   --animate-title: title-bounce 2s infinite;
   --animate-pop: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-bump: bump 0.2s ease-out;
   --animate-unmask: unmask 1s 0.7s cubic-bezier(0.5, 0, 0.9, 0.6) both;
 
   @keyframes title-bounce {
@@ -148,6 +149,9 @@
   }
   @keyframes pop {
     from { opacity: 0; transform: scale(0.4); }
+  }
+  @keyframes bump {
+    from { transform: scale(1.4); }
   }
   @keyframes unmask {
     30% { transform: translateY(-4px) rotate(-6deg); }

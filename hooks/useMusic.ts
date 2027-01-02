@@ -3,7 +3,7 @@ import type { Track } from '../lib/music';
 import { MusicPlayer } from '../lib/musicPlayer';
 
 /** Plays `track` on a loop, or nothing for null. True while the browser still waits for a click before it makes a sound. */
-export const useMusic = (track: Track | null): boolean => {
+export const useMusic = (track: Track | null, volume: number): boolean => {
   const player = useRef<MusicPlayer | null>(null);
   const [isBlocked, setIsBlocked] = useState(false);
 
@@ -28,6 +28,7 @@ export const useMusic = (track: Track | null): boolean => {
     };
   }, []);
 
+  useEffect(() => { player.current?.setVolume(volume); }, [volume]);
   useEffect(() => { void player.current?.play(track); }, [track]);
 
   return isBlocked;

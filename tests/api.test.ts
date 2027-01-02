@@ -108,3 +108,17 @@ test('removing a player ends their stream, and the room closes with its last pla
   while (event.event === 'room') event = await tv.next();
   assert.equal(event.event, 'gone');
 });
+
+test('the TV sets the volume without a seat, and everyone sees it', async () => {
+  const { app, create } = setUp();
+  const { code, token } = await create('Ana');
+  const put = (path: string, body: unknown) =>
+    app.request(path, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const stream = await openStream(app, `/api/rooms/${code}/stream?token=${token}`);
+  assert.equal((await put(`/api/rooms/${code}/volume`, { music: 20, effects: 80 })).status, 204);
+  const room = await stream.until(view => view.volume.music === 20);
+  assert.equal(room.volume.effects, 80);
+  await stream.close();
+  assert.equal((await put(`/api/rooms/${code}/volume`, { music: 101, effects: 0 })).status, 400);
+  assert.equal((await put('/api/rooms/ZZZZ/volume', { music: 1, effects: 1 })).status, 404);
+});

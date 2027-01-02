@@ -36,6 +36,7 @@ export const projectRoom = (state: Readonly<RoomState>, viewerId: string | null,
     config: state.config,
     round: state.round,
     displays,
+    volume: state.volume,
     players: state.players.filter(isVisible).map(p => ({
       id: p.id,
       name: p.name,

@@ -18,7 +18,7 @@ interface DisplayScreenProps {
  */
 const TV_ROOT_SIZE = 'min(1.6vw, 2.84vh)';
 
-/** A shared screen. It only watches: it has no seat, no card and no controls. */
+/** A shared screen. It only watches: it has no seat, no card, and no say in the game beyond how loud it is. */
 const DisplayScreen = ({ initialCode, onExit }: DisplayScreenProps) => {
   const [code, setCode] = useState(initialCode);
   const [connectedTo, setConnectedTo] = useState(initialCode.length === CODE_LENGTH ? initialCode : '');

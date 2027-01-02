@@ -160,6 +160,12 @@ export interface PrivateView {
   tipOff: string | null;
 }
 
+/** How loud the TV plays, from 0 to 100. */
+export interface Volume {
+  music: number;
+  effects: number;
+}
+
 export interface RoomView {
   code: string;
   phase: Phase;
@@ -170,6 +176,7 @@ export interface RoomView {
   players: PlayerView[];
   /** Number of TV displays connected. */
   displays: number;
+  volume: Volume;
   /** Order in which players give their clues. */
   turnOrder: string[];
   /** Whose clue it is, or null once the floor is open. */

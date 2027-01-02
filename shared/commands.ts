@@ -16,6 +16,9 @@ export const codeSchema = z.object({
   code: z.string().trim().toUpperCase().length(CODE_LENGTH, `Room codes have ${CODE_LENGTH} letters.`),
 });
 
+const percent = z.number().int().min(0).max(100);
+export const volumeSchema = z.object({ music: percent, effects: percent });
+
 /** Echoes the `step` the host was looking at, so a double tap can't skip a phase. */
 const step = z.number().int();
 

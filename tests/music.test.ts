@@ -17,7 +17,7 @@ test('the TV has a track for every phase, and the vote sounds different from the
   table.advanceTo('discussion');
   assert.equal(trackFor(table.view()), 'game');
   table.advanceTo('voting');
-  assert.equal(trackFor(table.view()), 'lobby');
+  assert.equal(trackFor(table.view()), 'vote');
 });
 
 test('the TV pops when someone joins or votes, and says nothing twice', () => {

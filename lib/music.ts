@@ -2,20 +2,20 @@ import type { RoomView } from '../shared/protocol';
 import { progress } from './room';
 import type { Sound } from './sounds';
 
-export type Track = 'lobby' | 'game';
+export type Track = 'lobby' | 'game' | 'vote';
 
-/** What the TV plays right now. The lobby's song returns once the talking or the questions are over. */
+/** What the TV plays right now. The lobby's song returns for the results. */
 export const trackFor = (room: RoomView): Track => {
   switch (room.phase) {
     case 'reveal':
     case 'discussion':
+    case 'guessing':
     case 'hint':
     case 'question':
     case 'answer': return 'game';
-    case 'lobby':
-    case 'guessing':
     case 'voting':
-    case 'votes':
+    case 'votes': return 'vote';
+    case 'lobby':
     case 'verdict':
     case 'scores':
     case 'gameover': return 'lobby';

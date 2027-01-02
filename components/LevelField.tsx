@@ -29,8 +29,8 @@ const LevelField = ({ label, levels, onChange }: LevelFieldProps) => {
         onValueChange={chosen => chosen.length > 0 && onChange(chosen as Level[])}
       >
         {LEVELS.map(level => (
-          <ToggleGroupItem key={level} value={level} className="h-12 gap-1.5 px-1 text-sm min-[360px]:gap-2 min-[360px]:text-base data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
-            {levels.includes(level) ? <SquareCheck className="size-4 min-[360px]:size-5" /> : <Square className="size-4 min-[360px]:size-5" />}
+          <ToggleGroupItem key={level} value={level} className="h-12 gap-1.5 px-1 text-sm min-[380px]:gap-2 min-[380px]:text-base data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+            {levels.includes(level) ? <SquareCheck className="size-4 min-[380px]:size-5" /> : <Square className="size-4 min-[380px]:size-5" />}
             {LEVEL_NAMES[level]}
           </ToggleGroupItem>
         ))}

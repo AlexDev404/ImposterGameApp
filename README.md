@@ -72,7 +72,7 @@ If someone's phone locks or reloads, they get their seat back. If the host drops
 
 Open the same address on a TV, or on a laptop you cast from, choose **Use this screen as the TV** and enter the room code. It shows whose clue it is, who has guessed or voted so far, who voted for whom, and whether the vote got it right. It never shows the word, a role or a vote before the host reveals them.
 
-The TV also plays music that follows the game, and sounds for joining, voting and winning. The speaker button at the top right turns them off, and the TV remembers that. Browsers keep a page silent until someone uses it, so after a reload you may have to click once. Phones only make a click when you press a button, which you can turn off in Settings.
+The TV also plays music that follows the game, and sounds for joining, voting and winning. The speaker button at the top right turns them off, and the TV remembers that. The button next to it sets how loud the music and the effects are, and so does the same button on the host's phone. Browsers keep a page silent until someone uses it, so after a reload you may have to click once. Phones only make a click when you press a button, which you can turn off in Settings.
 
 | | |
 | --- | --- |

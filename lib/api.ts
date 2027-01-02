@@ -1,6 +1,7 @@
 import { hc } from 'hono/client';
 import type { AppType } from '../server/app';
 import type { Command } from '../shared/commands';
+import type { Volume } from '../shared/protocol';
 
 /** A seat in a room: with a token you're a player, without one you're a TV. */
 export interface Seat {
@@ -57,6 +58,10 @@ export const sendCommand = async ({ code, token }: Seat, command: Command): Prom
     { param: { code }, json: command },
     { headers: { Authorization: `Bearer ${token}` } },
   ));
+};
+
+export const sendVolume = async (code: string, volume: Volume): Promise<void> => {
+  await unwrap(client.api.rooms[':code'].volume.$put({ param: { code }, json: volume }));
 };
 
 export const openStream = ({ code, token }: Seat): EventSource => {

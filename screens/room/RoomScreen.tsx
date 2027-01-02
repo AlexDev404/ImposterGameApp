@@ -4,10 +4,12 @@ import { toast } from 'sonner';
 import type { Command } from '../../shared/commands';
 import type { WordFilterProps } from '../../components/WordFilter';
 import { useRoom } from '../../hooks/useRoom';
+import { useVolume } from '../../hooks/useVolume';
 import { useWakeLock } from '../../hooks/useWakeLock';
 import { sendCommand, type Seat } from '../../lib/api';
 import { MODES, findPlayer, roundLabel } from '../../lib/room';
 import ConfirmButton from '../../components/ConfirmButton';
+import VolumeButton from '../../components/party/VolumeButton';
 import { Button } from '@/components/ui/button';
 import HostControls from './HostControls';
 import Lobby from './Lobby';
@@ -25,6 +27,7 @@ interface RoomScreenProps {
 /** A player's phone in a party room. */
 const RoomScreen = ({ seat, words, wordFilter, onExit, onVibrate }: RoomScreenProps) => {
   const { room, live, ended } = useRoom(seat);
+  const [volume, setVolume] = useVolume(seat.code, room);
   useWakeLock();
 
   useEffect(() => {
@@ -80,7 +83,7 @@ const RoomScreen = ({ seat, words, wordFilter, onExit, onVibrate }: RoomScreenPr
       case 'voting': return <Voting room={room} send={send} />;
       case 'votes': return <Votes key={room.step} room={room} />;
       case 'verdict': return <VerdictPanel key={room.step} room={room} />;
-      case 'scores': return <Scores room={room} />;
+      case 'scores': return <Scores key={room.step} room={room} />;
     }
   };
 
@@ -95,6 +98,9 @@ const RoomScreen = ({ seat, words, wordFilter, onExit, onVibrate }: RoomScreenPr
           </p>
         </div>
         <div className="flex shrink-0">
+          {you.isHost && room.displays > 0 && (
+            <VolumeButton size="icon-lg" volume={volume} onChange={setVolume} hint="No sound? Press the speaker at the top right of the TV." />
+          )}
           {you.isHost && isPlaying && (
             <ConfirmButton
               variant="ghost"

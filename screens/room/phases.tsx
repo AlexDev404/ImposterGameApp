@@ -8,7 +8,8 @@ import { finalText, findPlayer, fitName, inRound, plural, verdictText } from '..
 import Avatar from '../../components/party/Avatar';
 import Countdown from '../../components/party/Countdown';
 import { AnswerTiles, BadHints, QuizScore } from '../../components/party/Quiz';
-import { RoundScores, Standings } from '../../components/party/Results';
+import { Standings } from '../../components/party/Results';
+import RoundScores from '../../components/party/RoundScores';
 import VoteBoard from '../../components/party/VoteBoard';
 import { Button } from '@/components/ui/button';
 import RoleCard from './RoleCard';

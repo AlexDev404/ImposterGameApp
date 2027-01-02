@@ -9,6 +9,8 @@ export const DEFAULT_VOTE_SECONDS = 30;
 export const MAX_NAME_LENGTH = 14;
 export const MAX_WORD_LENGTH = 40;
 export const CODE_LENGTH = 4;
+/** Halfway, so that there's room to turn it up. */
+export const DEFAULT_VOLUME = { music: 50, effects: 50 };
 
 /** Quiz mode. An odd number of questions plus a vote worth two can't end in a tie. */
 export const MIN_QUESTIONS = 3;

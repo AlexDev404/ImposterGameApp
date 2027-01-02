@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { HOST_COMMANDS, type Command } from '../../shared/commands.ts';
-import type { RoomView } from '../../shared/protocol.ts';
+import type { RoomView, Volume } from '../../shared/protocol.ts';
 import { GameError, type Room } from '../domain/room.ts';
 import type { RoomSession, RoomStore } from '../infrastructure/roomStore.ts';
 import { projectRoom } from './queries.ts';
@@ -66,6 +66,12 @@ export class PartyRooms {
     handle(session.room, playerId, command);
     this.publish(session);
     if (!session.room.state.hostId) this.store.delete(code); // The last player left.
+  }
+
+  setVolume(code: string, volume: Volume): void {
+    const session = this.session(code);
+    session.room.setVolume(volume);
+    this.publish(session);
   }
 
   // --- Queries --------------------------------------------------------------

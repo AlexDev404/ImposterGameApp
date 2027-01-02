@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Check, Maximize, Volume2, VolumeX } from 'lucide-react';
 import { cn } from 'cn';
 import type { PlayerView, RoomView } from '../../shared/protocol';
@@ -10,8 +10,10 @@ import { useButtonClicks } from '../../hooks/useButtonClicks';
 import { useMusic } from '../../hooks/useMusic';
 import { useRoom } from '../../hooks/useRoom';
 import { useTvEffects } from '../../hooks/useTvEffects';
+import { useVolume } from '../../hooks/useVolume';
 import { LOCAL_STORAGE_KEYS } from '../../constants';
 import { trackFor } from '../../lib/music';
+import { playSound, setEffectsVolume, type PlaySound } from '../../lib/sounds';
 import { MODES, finalText, findPlayer, fitName, inRound, plural, progress, roundLabel, verdictText, voteRows } from '../../lib/room';
 import Confetti from '../../components/Confetti';
 import Avatar from '../../components/party/Avatar';
@@ -19,10 +21,13 @@ import Countdown from '../../components/party/Countdown';
 import PlayerChip from '../../components/party/PlayerChip';
 import { AnswerTiles, BadHints, QuizScore } from '../../components/party/Quiz';
 import QrCode from '../../components/party/QrCode';
-import { RoundScores, Standings } from '../../components/party/Results';
+import { Standings } from '../../components/party/Results';
+import RoundScores from '../../components/party/RoundScores';
+import VolumeButton from '../../components/party/VolumeButton';
 import VoteBoard from '../../components/party/VoteBoard';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import VoteIntro from './VoteIntro';
 
 interface SceneProps {
   room: RoomView;
@@ -226,12 +231,12 @@ const Verdict = ({ room }: SceneProps) => {
   );
 };
 
-const Scores = ({ room }: SceneProps) => (
+const Scores = ({ room, onSound }: SceneProps & { onSound?: PlaySound }) => (
   <div className="flex h-full flex-col justify-center gap-5">
     <Title title="Scores">{room.round < room.config.rounds
       ? `${plural(room.config.rounds - room.round, 'round')} to go`
       : 'That was the last round'}</Title>
-    <RoundScores room={room} />
+    <RoundScores room={room} onSound={onSound} />
   </div>
 );
 
@@ -267,7 +272,7 @@ const GameOver = ({ room }: SceneProps) => {
   );
 };
 
-const Scene = ({ room, origin }: SceneProps & { origin: string }) => {
+const Scene = ({ room, origin, onSound }: SceneProps & { origin: string; onSound?: PlaySound }) => {
   switch (room.phase) {
     case 'lobby':
       return <Lobby room={room} origin={origin} />;
@@ -283,18 +288,36 @@ const Scene = ({ room, origin }: SceneProps & { origin: string }) => {
     case 'answer':
       return <Answer key={room.step} room={room} />;
     case 'voting':
-      return <Waiting room={room} title="Who's the imposter?" hint={room.msLeft === null
-        ? 'Vote on your phone. Nobody sees who you picked until the vote closes.'
-        : 'Vote on your phone before time runs out, or the imposter wins.'} doneLabel="Voted" />;
+      return (
+        <VoteIntro title="Who's the imposter?" onSound={onSound}>
+          <Waiting room={room} title="Who's the imposter?" hint={room.msLeft === null
+            ? 'Vote on your phone. Nobody sees who you picked until the vote closes.'
+            : 'Vote on your phone before time runs out, or the imposter wins.'} doneLabel="Voted" />
+        </VoteIntro>
+      );
     case 'votes':
       return <Votes key={room.step} room={room} />;
     case 'verdict':
       return <Verdict key={room.step} room={room} />;
     case 'scores':
-      return <Scores room={room} />;
+      return <Scores key={room.step} room={room} onSound={onSound} />;
     case 'gameover':
       return <GameOver room={room} />;
   }
+};
+
+/** Sets how loud the effects are, and plays one after a change so that people hear what they chose. */
+const useEffectsVolume = (effects: number | null, isOn: boolean) => {
+  const previous = useRef<number | null>(null);
+  useEffect(() => {
+    if (effects === null) return;
+    setEffectsVolume(effects);
+    const isChange = previous.current !== null && previous.current !== effects;
+    previous.current = effects;
+    if (!isChange || !isOn) return;
+    const timer = window.setTimeout(() => void playSound('join'), 200);
+    return () => window.clearTimeout(timer);
+  }, [effects, isOn]);
 };
 
 /** The TV, once connected to a room. */
@@ -303,9 +326,11 @@ const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => 
   const origin = useJoinOrigin();
   const isFullscreen = useIsFullscreen();
   const [isSoundOn, setIsSoundOn] = useLocalStorage(LOCAL_STORAGE_KEYS.TV_SOUND, true);
-  const isBlocked = useMusic(isSoundOn && room ? trackFor(room) : null);
+  const [volume, setVolume] = useVolume(code, room);
+  const isBlocked = useMusic(isSoundOn && room ? trackFor(room) : null, volume.music);
   useButtonClicks(isSoundOn);
   useTvEffects(room, isSoundOn);
+  useEffectsVolume(room ? volume.effects : null, isSoundOn);
 
   useEffect(() => {
     if (ended) onEnded(ended);
@@ -343,6 +368,13 @@ const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => 
             {isSoundOn && !isBlocked ? <Volume2 /> : <VolumeX />}
             {isSoundOn && isBlocked && 'Click for sound'}
           </Button>
+          <VolumeButton
+            volume={volume}
+            onChange={next => {
+              setVolume(next);
+              setIsSoundOn(true);
+            }}
+          />
           {document.fullscreenEnabled && !isFullscreen && (
             <Button
               variant="ghost"
@@ -355,7 +387,7 @@ const Stage = ({ code, onEnded }: { code: string; onEnded: (message: string) => 
           )}
         </div>
       </header>
-      <div className="min-h-0 grow"><Scene room={room} origin={origin} /></div>
+      <div className="min-h-0 grow"><Scene room={room} origin={origin} onSound={isSoundOn ? playSound : undefined} /></div>
     </div>
   );
 };
