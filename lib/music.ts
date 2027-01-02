@@ -6,12 +6,12 @@ export type Track = 'lobby' | 'talk' | 'talk2' | 'guess' | 'quiz' | 'vote' | 'wi
 
 /** What the TV plays right now. Neighboring phases share a track, so that the music isn't forever starting over. */
 export const trackFor = (room: RoomView): Track => {
-  const { phase, config } = room;
+  const { phase } = room;
   // Talking takes the longest, so every other round sounds different.
   const talk = room.round % 2 === 0 ? 'talk2' : 'talk';
   switch (phase) {
     case 'lobby': return 'lobby';
-    case 'reveal': return config.mode === 'quiz' ? 'quiz' : talk;
+    case 'reveal': return 'talk';
     case 'discussion': return talk;
     case 'guessing': return 'guess';
     case 'hint':

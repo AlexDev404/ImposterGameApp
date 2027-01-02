@@ -57,7 +57,8 @@ export class MusicPlayer {
   private load(track: Track): Promise<ArrayBuffer> {
     let file = this.files.get(track);
     if (!file) {
-      file = fetch(`/music/${track}.mp3`).then(response => {
+      // The length tells a new song from the one that the browser may have kept under this name.
+      file = fetch(`/music/${track}.mp3?${LOOPS[track].seconds}`).then(response => {
         if (!response.ok) throw new Error(`No music for ${track}`);
         return response.arrayBuffer();
       });
