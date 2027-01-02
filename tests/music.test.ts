@@ -13,9 +13,9 @@ test('the TV has a track for every phase, and the vote sounds different from the
   const table = new Table(5);
   assert.equal(trackFor(table.view()), 'lobby');
   table.room.start(WORDS);
-  assert.equal(trackFor(table.view()), 'talk');
+  assert.equal(trackFor(table.view()), 'game');
   table.advanceTo('discussion');
-  assert.equal(trackFor(table.view()), 'talk');
+  assert.equal(trackFor(table.view()), 'game');
   table.advanceTo('voting');
   assert.equal(trackFor(table.view()), 'lobby');
 });

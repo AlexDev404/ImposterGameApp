@@ -1,5 +1,4 @@
 {
   "lobby": {"song": "Game Game Music", "artist": "kulishov", "seconds": 59.076916, "beats": 128, "volume": 0.25},
-  "talk": {"song": "Retro Game", "artist": "The_Mountain", "seconds": 52.363628, "beats": 96, "volume": 0.18},
-  "quiz": {"song": "Game Show", "artist": "Kulakovka", "seconds": 62.608707, "beats": 96, "volume": 0.16}
+  "game": {"song": "Retro Game", "artist": "The_Mountain", "seconds": 52.363628, "beats": 96, "volume": 0.18}
 }
