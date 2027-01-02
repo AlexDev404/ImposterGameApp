@@ -67,8 +67,9 @@ export class MusicPlayer {
   private load(track: Track): Promise<ArrayBuffer> {
     let file = this.files.get(track);
     if (!file) {
-      // The song's name keeps the browser from playing an old one that it saved under the same address.
-      file = fetch(`/music/${track}.mp3?${encodeURIComponent(LOOPS[track].song)}`).then(response => {
+      // Naming the song keeps the browser from playing an old one that it saved under the same address.
+      const { song, artist } = LOOPS[track];
+      file = fetch(`/music/${track}.mp3?${encodeURIComponent(`${song} by ${artist}`)}`).then(response => {
         if (!response.ok) throw new Error(`No music for ${track}`);
         return response.arrayBuffer();
       });

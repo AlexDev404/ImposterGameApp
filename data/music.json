@@ -1,5 +1,6 @@
 {
-  "lobby": {"song": "Game Game Music", "artist": "kulishov", "seconds": 59.076916, "beats": 128, "volume": 0.25},
+  "lobby": {"song": "Game Game Music", "artist": "tatamusic", "seconds": 72.0, "beats": 192, "volume": 0.25},
   "game": {"song": "Retro Game", "artist": "The_Mountain", "seconds": 52.363628, "beats": 96, "volume": 0.18},
-  "vote": {"song": "Game Game Music", "artist": "iep", "seconds": 56.888889, "beats": 128, "volume": 0.2}
+  "vote": {"song": "Game Game Music", "artist": "iep", "seconds": 56.888889, "beats": 128, "volume": 0.2},
+  "results": {"song": "Game Game Music", "artist": "kulishov", "seconds": 59.076916, "beats": 128, "volume": 0.25}
 }
